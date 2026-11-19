@@ -105,7 +105,9 @@ int localfs_is_dir(const char *path)
 int localfs_exists(const char *path)
 {
     BPTR lock = Lock((CONST_STRPTR)amiga_path(path), ACCESS_READ);
-    if (!lock) return 0;
+    /* held exclusively by another program (a log open for writing): it
+     * is there, it just cannot be locked -- never "gone" */
+    if (!lock) return IoErr() == ERROR_OBJECT_IN_USE;
     UnLock(lock);
     return 1;
 }
