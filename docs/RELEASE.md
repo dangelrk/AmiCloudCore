@@ -23,7 +23,11 @@ Server-Wettlauf Löschen/Hochladen, Hinweis auf den experimentellen Status). Zeh
 (AmiVCS: Remote-URL und Login pro Repository, Identität wie bei git,
 AmiVCSConfig statt AMIVCSPrefs; alle Amiga-GUI-Programme merken ihre
 Fensterposition; verständliche Meldung bei TLS-Fehlern durch eine falsche
-Amiga-Uhr; Haftungsausschluss in den Aminet-Readmes).
+Amiga-Uhr; Haftungsausschluss in den Aminet-Readmes). Elftes Release: **v0.11 vom 19.11.2026**
+(Dateinamen über 30 Zeichen auf FFS: Handler lehnen ab, Abgleich überspringt,
+AmiVCS-Amiga-Modus; AmiVCS: Diff und Merge, gesperrte Dateien brechen nichts
+mehr ab, Fortschritt beim Stagen; mindestens AmiSSL 5.27; gebaut mit der
+Toolchain aus `~/Dev/AmiDevIDE/toolchain`).
 
 ## 1. Version hochsetzen – Pflicht
 
