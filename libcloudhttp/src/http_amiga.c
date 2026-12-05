@@ -1456,7 +1456,7 @@ int http_init(void)
 
     HLOG("http_init: InitAmiSSLMaster\n");
     if (!InitAmiSSLMaster(AMISSL_CURRENT_VERSION, TRUE)) {
-        HERR("amicloudcore: AmiSSL version too old\n");
+        HERR("amicloudcore: AmiSSL 6 required (installed AmiSSL is too old)\n");
         CloseLibrary(AmiSSLMasterBase); AmiSSLMasterBase = NULL;
         CloseLibrary(SocketBase);       SocketBase       = NULL;
         CloseLibrary(UtilityBase);      UtilityBase      = NULL;
@@ -1489,6 +1489,14 @@ int http_init(void)
     AmiSSLInitialized = TRUE;
     HLOG("http_init: InitAmiSSL OK\n");
 
+    /* Prevent OpenSSL from calling getenv("OPENSSL_CONF") -> GetVar() ->
+     * dos.library DoPkt during SSL_connect() in packet_loop.
+     * Must come before SSL_CTX_new(), whose OPENSSL_init_ssl() would
+     * otherwise load the config. The AmiSSL v6 SDK defines
+     * OPENSSL_NO_DEPRECATED, which compiles out the OPENSSL_no_config()
+     * macro; this is what it expanded to. */
+    OPENSSL_init_crypto(OPENSSL_INIT_NO_LOAD_CONFIG, NULL);
+
     HLOG("http_init: SSL_CTX_new\n");
     g_ssl_ctx = SSL_CTX_new(TLS_client_method());
     if (!g_ssl_ctx) {
@@ -1500,13 +1508,6 @@ int http_init(void)
         CloseLibrary(UtilityBase);      UtilityBase       = NULL;
         return 0;
     }
-
-    /* Prevent OpenSSL from calling getenv("OPENSSL_CONF") -> GetVar() ->
-     * dos.library DoPkt during SSL_connect() in packet_loop.
-     * Must be called before any SSL context operations that might trigger
-     * lazy config loading. OPENSSL_no_config() was removed in OpenSSL 4
-     * (AmiSSL v6); this is what it expanded to. */
-    OPENSSL_init_crypto(OPENSSL_INIT_NO_LOAD_CONFIG, NULL);
 
     /* Load CA certificates EAGERLY into the X509_STORE as X509 objects.
      * SSL_CTX_set_default_verify_paths() adds LOOKUP METHODS that call
