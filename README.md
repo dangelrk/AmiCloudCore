@@ -21,7 +21,7 @@ git submodule update --init
 | Verzeichnis | Inhalt |
 |---|---|
 | `libcloudcore/` | Grundtypen und Hilfsfunktionen ohne Netz/Dateisystem: Konfigurationsdateien (`key=value`), Dateieinträge (`entry.h`), MD5, Base64, Zeitumrechnung Amiga/UTC (`cloudtime`), Fortschrittsanzeige, UI-Hooks, Workbench-Start (`wbstartup`), JSON-Parser (Parson, MIT) |
-| `libcloudhttp/` | HTTP(S)-Transport: Amiga über bsdsocket.library + AmiSSL 5 (`http_amiga.c`), PC über libcurl (`http_pc.c`). Darauf die Protokoll-Clients: `cmd.c` (AmiCloud-REST-API) und `webdavcmd.c` (WebDAV für OwnCloud/Nextcloud) |
+| `libcloudhttp/` | HTTP(S)-Transport: Amiga über bsdsocket.library + AmiSSL 6 (`http_amiga.c`), PC über libcurl (`http_pc.c`). Darauf die Protokoll-Clients: `cmd.c` (AmiCloud-REST-API) und `webdavcmd.c` (WebDAV für OwnCloud/Nextcloud) |
 | `libcloudfs/` | Lokales Dateisystem und Wildcards, je eine Amiga- (dos.library) und PC-Variante (POSIX) |
 | `libcloudsync/` | Transportneutraler Zwei-Wege-Abgleich mit persistentem Abgleichsstand (`syncstate`); Transport AmiCloud-REST oder WebDAV (`webdav.c`) |
 | `common/` | Von mehreren Programmen genutzter Anwendungscode: Dateilisten-Logik der Commander (`panel.c`), GadTools-Baukasten der Prefs-Editoren (`prefsgui.c`), lokale Dateisuche (`search.c`), vbcc-Aufrufstümpfe für muimaster.library (`mui_stubs.c`, nur Amiga/MUI) |

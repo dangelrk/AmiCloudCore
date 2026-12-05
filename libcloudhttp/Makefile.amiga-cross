@@ -11,7 +11,7 @@
 #
 # IMPORTANT include order: $(AMISSL_INC) MUST come before $(RUNTIME_INC).
 # vbcc's own bundled targets/m68k-amigaos/include/proto/amissl.h ships a
-# stub that conflicts with the real AmiSSL-v5 SDK's proto/amissl.h
+# stub that conflicts with the real AmiSSL-v6 SDK's proto/amissl.h
 # ("error 272: macro 'ERR_put_error' redefined unidentically") if the
 # runtime include dir is searched first — verified by hand while writing
 # this Makefile.
@@ -27,7 +27,7 @@ CPU      = 68020
 RUNTIME_INC  = $(VBCC)/targets/m68k-amigaos/include
 NDK_INC      = $(VBCC)/sdk/NDK_3.2/Include_H
 NET_INC      = $(VBCC)/sdk/Roadshow/netinclude
-AMISSL_INC   = $(VBCC)/sdk/AmiSSL-v5/Developer/include
+AMISSL_INC   = $(VBCC)/sdk/AmiSSL-v6/Developer/include
 
 CORE_INC = ../libcloudcore/include/cloudcore
 INCDIR   = include/cloudhttp

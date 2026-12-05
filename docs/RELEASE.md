@@ -273,7 +273,7 @@ wiki.aminet.net/The_Readme_file.
   - Zeilen höchstens 78 Zeichen, nur LF.
 - `Uploader:` im Format `amitools@planet-rk.de (Ronny Krueger)`.
 - `Requires:` nennt die Aminet-Archive der Pflichtbibliotheken:
-  `util/libs/AmiSSL-v5-OS3.lha`, `util/libs/mui38usr.lha` (nur wo MUI
+  `util/libs/AmiSSL-v6-OS3.lha`, `util/libs/mui38usr.lha` (nur wo MUI
   gebraucht wird). TCP/IP-Stack, 68020 und die optionalen
   `codesets.library` (`util/libs/codesets-6.22.lha`) und `xvs.library`
   (`util/virus/xvslibrary.lha`) stehen im Abschnitt Requirements.

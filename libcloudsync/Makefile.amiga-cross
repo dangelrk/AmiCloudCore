@@ -24,7 +24,7 @@ CPU      = 68020
 RUNTIME_INC  = $(VBCC)/targets/m68k-amigaos/include
 NDK_INC      = $(VBCC)/sdk/NDK_3.2/Include_H
 NET_INC      = $(VBCC)/sdk/Roadshow/netinclude
-AMISSL_INC   = $(VBCC)/sdk/AmiSSL-v5/Developer/include
+AMISSL_INC   = $(VBCC)/sdk/AmiSSL-v6/Developer/include
 
 CORE_INC = ../libcloudcore/include/cloudcore
 HTTP_INC = ../libcloudhttp/include/cloudhttp

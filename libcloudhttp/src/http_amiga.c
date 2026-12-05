@@ -2,7 +2,7 @@
  * Copyright (C) 2026 Ronny Krueger
  */
 /*
- * http_amiga.c — HTTPS adapter for AmigaOS via bsdsocket.library + AmiSSL 5.x.
+ * http_amiga.c — HTTPS adapter for AmigaOS via bsdsocket.library + AmiSSL 6.x.
  * Compiled only when PLATFORM_AMIGA is defined (VBCC +aos68k).
  *
  * HTTP/1.1 with a single-slot persistent-connection cache (see
@@ -1447,7 +1447,7 @@ int http_init(void)
     HLOG("http_init: opening amisslmaster.library\n");
     AmiSSLMasterBase = OpenLibrary("amisslmaster.library", AMISSLMASTER_MIN_VERSION);
     if (!AmiSSLMasterBase) {
-        HERR("amicloudcore: cannot open amisslmaster.library (AmiSSL 5 required)\n");
+        HERR("amicloudcore: cannot open amisslmaster.library (AmiSSL 6 required)\n");
         CloseLibrary(SocketBase);  SocketBase  = NULL;
         CloseLibrary(UtilityBase); UtilityBase = NULL;
         return 0;
@@ -1504,8 +1504,9 @@ int http_init(void)
     /* Prevent OpenSSL from calling getenv("OPENSSL_CONF") -> GetVar() ->
      * dos.library DoPkt during SSL_connect() in packet_loop.
      * Must be called before any SSL context operations that might trigger
-     * lazy config loading. */
-    OPENSSL_no_config();
+     * lazy config loading. OPENSSL_no_config() was removed in OpenSSL 4
+     * (AmiSSL v6); this is what it expanded to. */
+    OPENSSL_init_crypto(OPENSSL_INIT_NO_LOAD_CONFIG, NULL);
 
     /* Load CA certificates EAGERLY into the X509_STORE as X509 objects.
      * SSL_CTX_set_default_verify_paths() adds LOOKUP METHODS that call

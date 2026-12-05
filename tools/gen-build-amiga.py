@@ -38,7 +38,7 @@ V = "/VBCCROOT"  # placeholder for $(VBCC) in the dry-run output
 
 # Host SDK include dir -> AmigaDOS script variable (set at the script's top)
 SDK_VARS = {
-    f"{V}/sdk/AmiSSL-v5/Developer/include": "$AMISSL_INC",
+    f"{V}/sdk/AmiSSL-v6/Developer/include": "$AMISSL_INC",
     f"{V}/sdk/Roadshow/netinclude": "$NET_INC",
     f"{V}/sdk/MUI_3.8/Developer/C/Include": "$MUI_INC",
 }
@@ -167,7 +167,7 @@ def generate(proj, name):
         "; Ergebnis: bin/amiga/<Programm>, Objektdateien in obj/amiga/<Programm>/.",
         ";",
         "; Voraussetzungen: vbcc mit Target m68k-amigaos (vc im Pfad, NDK-Includes",
-        "; ueber die vbcc-Konfiguration), AmiSSL-5-SDK, Roadshow-SDK (netinclude)"
+        "; ueber die vbcc-Konfiguration), AmiSSL-6-SDK, Roadshow-SDK (netinclude)"
         + (", MUI-3.8-SDK." if uses_mui else "."),
         "; Die Pfade unten an das eigene System anpassen -- Details in docs/BUILD.md.",
         ";",
@@ -189,7 +189,7 @@ def generate(proj, name):
     host_sh = "\n".join([
         "#!/bin/sh", "set -e", 'PATH="$VBCC/bin:$PATH"; export PATH',
         'VC="$VBCC/bin/vc"; CFG="${VC_CONFIG:-aos68k}"',
-        'AMISSL_INC="$VBCC/sdk/AmiSSL-v5/Developer/include"',
+        'AMISSL_INC="$VBCC/sdk/AmiSSL-v6/Developer/include"',
         'NET_INC="$VBCC/sdk/Roadshow/netinclude"',
         'MUI_INC="$VBCC/sdk/MUI_3.8/Developer/C/Include"',
         'NDK_INC="$VBCC/sdk/NDK_3.2/Include_H"',
