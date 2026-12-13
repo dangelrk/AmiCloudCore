@@ -14,23 +14,29 @@ beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
 
 ### AmiOwnCloud
 
-- **Zeitzone auf dem Amiga nachprüfen.** Der Fehler ist behoben
-  (`amiowncloud-sync` und `AmiOwnCloudSync` rufen `localfs_set_tz()` auf,
-  `AmiOwnCloudPrefs` hat das Feld GMT-Offset). Auf dem Amiga noch nicht
-  geprüft: Ein zweiter Abgleich direkt nach dem ersten darf nichts mehr
-  übertragen.
+- **Abgleich bricht ab, wenn der Zielordner auf dem Server fehlt.**
+  `amiowncloud-sync` meldet dann nur „nicht lesbar“, statt den Ordner
+  anzulegen oder klar zu sagen, dass es ihn nicht gibt (seit 0.1 so).
+- **AmiOwnCloudPrefs und AmiCloudPrefs zeigen das Passwort im Klartext.**
+  Das Feld sollte verdeckt sein (MUIA_String_Secret).
 
 ### Release-Ablauf
 
 - **AmiSuite-Gesamtarchiv ohne make-Ziel.** Wird von Hand gebaut
   (RELEASE.md §3). Ein Ziel `make suite` im Projekt AmiCloud wäre sinnvoll.
 - **`make server-test` braucht php und MariaDB** auf dem Bau-Rechner.
+  Ausweg: `tools/servertest.py` per ssh auf dem Webserver laufen lassen
+  (Wegwerf-Ordner, eigene MariaDB-Instanz); ein make-Ziel dafür fehlt.
 
 ### AmiDevIDE
 
 - Derzeit keine offenen Punkte.
 
 ## Erledigt
+
+- **Zeitzone in AmiOwnCloud auf dem Amiga geprüft** (13.12.2026, 0.13 mit
+  AmiSSL 6.2 in Amiberry): Ein zweiter Abgleich direkt nach dem ersten
+  überträgt nichts mehr („2 unverändert“).
 
 - **Zeitzone in `amicloud-sync` und im MUI-Commander (Amiga)**, bekannt seit
   27.09.2026: Beide rufen nach dem Laden der Konfiguration
