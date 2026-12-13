@@ -178,10 +178,18 @@ def main():
         if r.returncode:
             die("mariadb-install-db:\n" + r.stdout + r.stderr)
         dblog = open(os.path.join(tmp, "mariadb.log"), "w")
+        # the plugin directory differs per system (Homebrew: lib/plugin,
+        # RHEL/AlmaLinux: lib64/mariadb/plugin, Debian: lib/mysql/plugin)
+        plugindir = next((d for d in (f"{basedir}/lib/plugin", f"{basedir}/lib64/mariadb/plugin",
+                                      f"{basedir}/lib64/mysql/plugin", f"{basedir}/lib/mysql/plugin")
+                          if os.path.isdir(d)), f"{basedir}/lib/plugin")
+        # as root (a test on a server over ssh) mariadbd wants to be told so;
+        # the instance is socket-only and gone after the test either way
+        asroot = ["--user=root"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
         procs.append(subprocess.Popen(
             [mariadbd, "--no-defaults", f"--basedir={basedir}", f"--datadir={data}",
-             f"--plugin-dir={basedir}/lib/plugin", f"--socket={sock}", "--skip-networking",
-             f"--pid-file={tmp}/m.pid", f"--log-error={tmp}/mariadb.err"],
+             f"--plugin-dir={plugindir}", f"--socket={sock}", "--skip-networking",
+             f"--pid-file={tmp}/m.pid", f"--log-error={tmp}/mariadb.err"] + asroot,
             stdout=dblog, stderr=dblog))
         wait_for(lambda: os.path.exists(sock), "MariaDB startet")
 
