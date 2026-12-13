@@ -1,0 +1,42 @@
+# ToDo (Core, AmiCloud, AmiOwnCloud, AmiVCS, AmiDevIDE)
+
+Die **eine** Liste offener Punkte für alle Ami-Projekte. Die Projekte
+verweisen hierher, statt eigene Listen zu führen. Ideen, die (noch) nicht
+beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
+
+## Offen
+
+### Alle Amiga-Programme
+
+- **Nur unter OS 3.2.3 im Emulator getestet.** OS 3.1 und 3.9
+  (Installer 43.x, älteres `Version`, `lha`) und echte Hardware sind
+  ungetestet (RELEASE.md §7).
+
+### AmiOwnCloud
+
+- **Zeitzone auf dem Amiga nachprüfen.** Der Fehler ist behoben
+  (`amiowncloud-sync` und `AmiOwnCloudSync` rufen `localfs_set_tz()` auf,
+  `AmiOwnCloudPrefs` hat das Feld GMT-Offset). Auf dem Amiga noch nicht
+  geprüft: Ein zweiter Abgleich direkt nach dem ersten darf nichts mehr
+  übertragen.
+
+### Release-Ablauf
+
+- **AmiSuite-Gesamtarchiv ohne make-Ziel.** Wird von Hand gebaut
+  (RELEASE.md §3). Ein Ziel `make suite` im Projekt AmiCloud wäre sinnvoll.
+- **`make server-test` braucht php und MariaDB** auf dem Bau-Rechner.
+
+### AmiDevIDE
+
+- Derzeit keine offenen Punkte.
+
+## Erledigt
+
+- **Zeitzone in `amicloud-sync` und im MUI-Commander (Amiga)**, bekannt seit
+  27.09.2026: Beide rufen nach dem Laden der Konfiguration
+  `localfs_set_tz(cfg.gmt_offset, cfg.dst)` auf, wie `amicloud-shell`.
+  `amicloud-sync` seit 0.2, der Commander seit 0.9.
+- **Zeitzone in `AmiOwnCloudSync` und `amiowncloud-sync` (Amiga)**, bekannt
+  seit 27.09.2026: `gmt_offset`/`dst` in beiden Konfigurationen und in
+  `AmiOwnCloudPrefs`, Aufruf von `localfs_set_tz()` nach dem Laden. Nur die
+  Prüfung auf dem Amiga steht noch aus (siehe oben).

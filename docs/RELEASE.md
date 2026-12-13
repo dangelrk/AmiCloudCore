@@ -63,6 +63,18 @@ Die Version steht **nur** in `libcloudcore/include/cloudcore/version.h`:
   - **`$VER` der Guides nie senken.** Der Installer behält Dateien mit höherer
     Version. `AmiCloud.guide` und `AmiOwnCloud.guide` führen deshalb eine eigene
     Handbuch-Version (1.3 ab 07.11.2026) und zählen nur aufwärts.
+    `AmiVCS.guide` trägt die Programmversion. **Die Version in der `$VER`-Zeile
+    jedes Guides von Hand erhöhen** (seit 0.12 setzt `make dist-amiga` nur
+    noch das Datum ein; 0.11 schrieb die Programmversion hinein, sodass ein
+    installierter Guide 1.5 als „neuer“ stehen blieb).
+  - **Englische Handbücher** (seit 0.12): `docs/user/<P>_english.guide` und
+    `docs/user/<P>-Manual.html` (AmiDevIDE: `ide/amiga/AmigaIDE_english.guide`).
+    Jede Änderung am deutschen Handbuch auch dort, gleiche `$VER`-Version.
+    `make check-guide` prüft mit `core/tools/guide-parity.py`, dass beide
+    dieselben Nodes und Links haben (Text prüft es nicht).
+  - ReadMe in der Schublade (`install/amiga/ReadMe`, englisch und deutsch)
+    und `aminet.readme` (englisch mit deutschem Abschnitt) zweisprachig
+    pflegen.
   - Die Server-API-Version von AmiVCS (`{"status":"ok","version":"0.1"}`)
     ist eine eigene Version und hat mit den Amiga-Programmen nichts zu tun.
 
@@ -81,12 +93,12 @@ Core zu committen: Sonst ist der Submodul-Stand nicht reproduzierbar.
 
 ## 3. Bauen
 
-Toolchain unter `~/Dev/alt/amiga`. Die mitgelieferte vbcc-Config enthält
-noch alte Pfade, deshalb eine korrigierte Kopie verwenden:
+Toolchain aus AmiDevIDE (seit 0.11, `~/Dev/AmiDevIDE/toolchain`, gebaut mit
+`cmake --build build --target acd-toolchain`):
 
 ```sh
-sed 's#Dev/amiga#Dev/alt/amiga#g' ~/Dev/alt/amiga/config/aos68k > /tmp/aos68k
-make release VBCC=$HOME/Dev/alt/amiga VC_CONFIG=/tmp/aos68k
+T=$HOME/Dev/AmiDevIDE/toolchain
+make release VBCC=$T VC_CONFIG=$T/config/aos68k
 ```
 
 in jedem der drei Projekte. Ergebnis: `build/release/<Projekt>-<version>.lha`
@@ -293,7 +305,4 @@ wiki.aminet.net/The_Readme_file.
 
 ## 7. Noch offen bzw. ungetestet
 
-- Bisher nur unter OS 3.2.3 im Emulator getestet. OS 3.1 und 3.9 (Installer
-  43.x, älteres `Version`, `lha`) sowie echte Hardware sind ungetestet.
-- Das Gesamtarchiv AmiSuite wird von Hand gebaut (siehe oben). Ein make-Ziel
-  wäre sinnvoll.
+Steht in der gemeinsamen [ToDo-Liste](TODO.md).

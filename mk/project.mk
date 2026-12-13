@@ -118,9 +118,11 @@ dist-amiga: amiga
 	rm -rf $(DIST_DIR) $(DIST_DIR).info
 	mkdir -p $(DIST_DIR)/C $(DIST_DIR)/Docs $(DIST_DIR)/Examples
 	cp bin/amiga/* $(DIST_DIR)/C/
-	@# the guides' $$VER line gets this version and the build date
+	@# the guides' $$VER line gets the build date; the version stays the
+	@# guide's own (AmiCloud/AmiOwnCloud count 1.x since 07.11.2026 and
+	@# must never go down, or the installer keeps an older manual)
 	for g in docs/user/*.guide; do \
-	    LC_ALL=C sed 's/^@\$$VER: \([^ ]*\) [^ ]* ([^)]*)/@$$VER: \1 $(VERSION) ($(DATE))/' \
+	    LC_ALL=C sed 's/^@\$$VER: \([^ ]*\) \([^ ]*\) ([^)]*)/@$$VER: \1 \2 ($(DATE))/' \
 	        "$$g" > $(DIST_DIR)/Docs/$${g##*/}; done
 	for f in config-examples/*; do case "$$f" in *.md) ;; *) cp "$$f" $(DIST_DIR)/Examples/ ;; esac; done
 	for f in install/amiga/*; do case "$${f##*/}" in icons.spec|aminet.readme) ;; *) cp -R "$$f" $(DIST_DIR)/ ;; esac; done
@@ -190,10 +192,14 @@ server-test: server-release
 	@test -n "$(SERVER_TEST)" || { echo "$(PROJECT) hat keinen Server-Test (SERVER_TEST fehlt)"; exit 1; }
 	python3 core/tools/servertest.py $(RELEASE_DIR)/$(PROJECT)-Server-$(VERSION).tar.gz '$(SERVER_TEST)'
 
-# AmigaGuide syntax/encoding check (nodes, links, Latin-1, line length).
+# AmigaGuide syntax/encoding check (nodes, links, Latin-1, line length),
+# and for every X_english.guide the same structure as X.guide.
 check-guide:
 	@set -e; for g in docs/user/*.guide; do \
-	    printf '%s: ' "$$g"; python3 core/tools/check-guide.py "$$g"; done
+	    printf '%s: ' "$$g"; python3 core/tools/check-guide.py "$$g"; done; \
+	for e in docs/user/*_english.guide; do [ -f "$$e" ] || continue; \
+	    printf '%s ~ %s: ' "$${e%_english.guide}.guide" "$$e"; \
+	    python3 core/tools/guide-parity.py "$${e%_english.guide}.guide" "$$e"; done
 
 # Copy bin/amiga/ programs into the FS-UAE shared folder and start the
 # emulator -- see core/tools/run-fsuae.sh for FSUAE_CONFIG/FSUAE_SHARED.
