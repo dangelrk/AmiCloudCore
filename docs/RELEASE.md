@@ -155,7 +155,7 @@ wie die `INSTALL.md` es beschreibt, in einem Wegwerf-Verzeichnis:
 - `sql/schema.sql` einspielen,
 - DB-Benutzer mit genau den Rechten aus der GRANT-Zeile,
 - `config.php` aus `config.php.example`,
-- Administrator per `bin/*-admin.php`,
+- normaler Testbenutzer per `bin/*-admin.php` (das Verwaltungskonto `admin` darf keine Clients bedienen),
 - `php -S`.
 
 Gegen diesen Server läuft `SERVER_TEST` aus dem Projekt-Makefile:

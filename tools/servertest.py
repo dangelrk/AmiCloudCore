@@ -14,8 +14,10 @@ Projekts dagegen laufen lassen.
    kein Netz), sql/schema.sql wie im Paket, DB-Benutzer mit genau den
    Rechten aus der GRANT-Zeile der INSTALL.md, config.php aus
    config.php.example (Werte per Endung ersetzt: DB_HOST, DB_NAME, DB_USER,
-   DB_PASS, STORAGE_PATH; *_ALLOW_HTTP an), Administrator per
-   bin/*-admin.php user:add --admin --password-stdin, php -S auf server/.
+   DB_PASS, STORAGE_PATH; *_ALLOW_HTTP an), Testbenutzer per
+   bin/*-admin.php user:add --password-stdin (ein normaler Benutzer: das
+   Verwaltungskonto admin aus schema.sql darf keine Clients bedienen),
+   php -S auf server/.
 3. TESTBEFEHL laeuft per sh im Projektverzeichnis mit AC_SERVER, AC_USER,
    AC_PASS und PKG (ausgepacktes Paket).
 
@@ -226,12 +228,12 @@ def main():
         admins = [f for f in os.listdir(os.path.join(srv, "bin")) if f.endswith("-admin.php")]
         if len(admins) != 1:
             die(f"server/bin: genau ein *-admin.php erwartet, gefunden {admins}")
-        r = subprocess.run([php] + phpopt + [f"bin/{admins[0]}", "user:add", "--admin",
+        r = subprocess.run([php] + phpopt + [f"bin/{admins[0]}", "user:add",
                                              "--password-stdin", USER],
                            cwd=srv, input=PASS + "\n", capture_output=True, text=True)
         if r.returncode:
             die(f"{admins[0]} user:add:\n{r.stdout}{r.stderr}")
-        print(f"  Administrator {USER} per {admins[0]} angelegt")
+        print(f"  Testbenutzer {USER} per {admins[0]} angelegt")
 
         port = free_port()
         phplog = open(os.path.join(tmp, "php.log"), "w")
