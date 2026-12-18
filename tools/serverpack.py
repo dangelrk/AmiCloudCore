@@ -13,6 +13,8 @@
                      server/sql/migrate_*.sql gibt, und sie muss die neueste
                      davon nennen -- sonst bricht der Paketbau ab, damit
                      keine Datenbank-Aenderung ohne Anleitung hinausgeht.
+        server/includes/Version.php muss VERSION nennen (Fusszeile der
+                     Weboberflaeche, status) -- sonst bricht der Bau ab.
         LICENSE
         server/      alle versionierten Dateien aus server/ (ohne config.php)
         ...          weitere Dateien nach SERVER_EXTRA (quelle[:ziel])
@@ -27,6 +29,7 @@ Das Archiv gehoert root:root, Zeiten und Reihenfolge kommen aus den
 Dateien, macOS-Metadaten (._*, xattr) kommen nicht hinein."""
 import io
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -65,6 +68,12 @@ def main():
 
     files = subprocess.run(["git", "ls-files", "-z", "server"], capture_output=True,
                            check=True).stdout.decode().split("\0")
+    version_php = "server/includes/Version.php"
+    m = re.search(r"define\('\w+_VERSION',\s*'([^']*)'\)",
+                  open(version_php, encoding="utf-8").read()) if os.path.isfile(version_php) else None
+    if not m or m.group(1) != version:
+        die(f"{version_php} nennt {m.group(1) if m else 'keine Version'}, das Paket ist {version} -- angleichen")
+
     members = []   # (archive name, source path)
     for f in sorted(x for x in files if x):
         if os.path.basename(f) == "config.php":

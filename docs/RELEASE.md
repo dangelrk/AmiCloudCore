@@ -31,7 +31,9 @@ Toolchain aus `~/Dev/AmiDevIDE/toolchain`).
 
 ## 1. Version hochsetzen – Pflicht
 
-Die Version steht **nur** in `libcloudcore/include/cloudcore/version.h`:
+Die Version der Programme steht in `libcloudcore/include/cloudcore/version.h`,
+die der Server in `server/includes/Version.php` (AmiCloud und AmiVCS). **Alle
+drei immer gleich hochsetzen**; `make server-release` bricht sonst ab.
 
 ```c
 #define AC_VERSION "0.2"         /* version.revision, beides Zahlen */
@@ -75,8 +77,8 @@ Die Version steht **nur** in `libcloudcore/include/cloudcore/version.h`:
   - ReadMe in der Schublade (`install/amiga/ReadMe`, englisch und deutsch)
     und `aminet.readme` (englisch mit deutschem Abschnitt) zweisprachig
     pflegen.
-  - Die Server-API-Version von AmiVCS (`{"status":"ok","version":"0.1"}`)
-    ist eine eigene Version und hat mit den Amiga-Programmen nichts zu tun.
+  - Beispielantworten von `status` (`"version":"0.13"`): `docs/INSTALL.md`
+    (AmiCloud, AmiVCS), `AmiCloud/docs/api/API.md`, die vier AmiVCS-Handbücher.
 
 ## 2. Core zuerst, dann Submodule
 
