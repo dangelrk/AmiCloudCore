@@ -29,7 +29,7 @@ git submodule update --init
 | `tools/gen-build-amiga.py` | Erzeugt das native AmigaOS-Buildskript `Build-Amiga` eines Projekts aus dessen `Makefile.amiga-cross`-Dateien und prüft es auf Wunsch mit dem Host-vbcc (`--verify`) |
 | `tools/check-guide.py` | Prüft ein AmigaGuide-Handbuch (Nodes, Links, `@prev`/`@next`, Latin-1, Zeilenlänge) – `make check-guide` im Projekt |
 | `tools/run-fsuae.sh` | Kopiert `bin/amiga/` in den Freigabeordner des Emulators FS-UAE und startet ihn – `make fsuae` im Projekt (Einstellungen per `FSUAE_CONFIG`/`FSUAE_SHARED`) |
-| `tools/mkicon.py` | Schreibt Workbench-Icons (`.info`, klassisches 4-Farben-Format) für die Installationsschublade nach `install/amiga/icons.spec` – Teil von `make dist-amiga` |
+| `tools/mkicon.py` | Schreibt Workbench-Icons (`.info`, klassisches 4-Farben-Format für 640x256 und 640x512, Programme auch in Farbe) für die Installationsschublade nach `install/amiga/icons.spec` – Teil von `make dist-amiga` |
 | `tools/lhapack.py` | LHA-Packer (`-lh5-`, Level-2-Köpfe) in reinem Python, weil macOS keinen LHA-Packer hat; Archive lassen sich mit Lhasa und dem `lha` von AmigaOS 3.2 auspacken – Teil von `make dist-amiga`/`make release` |
 
 Jede Bibliothek hat ein `Makefile.pc` (statische Bibliothek
