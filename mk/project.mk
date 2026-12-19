@@ -50,6 +50,7 @@ export AC_BUILD_DATE := $(DATE)
 VER_MAJOR  = $(word 1,$(subst ., ,$(VERSION)))
 VER_REVN   = $(shell expr $(word 2,$(subst ., ,$(VERSION))) + 1)
 PYTHON    ?= python3
+INSTALL_OS ?= $(shell uname -s)
 CMAKE     ?= cmake
 QT_CMAKE_FLAGS ?= -DCMAKE_BUILD_TYPE=Release
 
@@ -212,6 +213,23 @@ install:
 	@set -e; for f in bin/pc/*; do \
 	    if [ -f "$$f" ]; then echo "install $$f"; install -m 755 "$$f" $(DESTDIR)$(PREFIX)/bin/; fi; \
 	done
+# macOS: the bundles that a launcher script in bin/pc/ starts, next to it
+	@set -e; for x in bin/pc/*.app/Contents/MacOS/*; do \
+	    a="$${x%/Contents/MacOS/*}"; [ -f "$$x" ] || continue; \
+	    if grep -lqsF "/$${a##*/}/Contents/MacOS/" $$(find bin/pc -maxdepth 1 -type f -size -2k); then \
+	        echo "install $$a"; rm -rf "$(DESTDIR)$(PREFIX)/bin/$${a##*/}"; \
+	        cp -R "$$a" $(DESTDIR)$(PREFIX)/bin/; fi; \
+	done
+# Linux: start menu entry and icons of the Qt programs that were built
+	@set -e; [ "$(INSTALL_OS)" = Linux ] || exit 0; \
+	for d in $(QT_DIRS); do for f in $$d/icons/*.desktop; do \
+	    n=$$(basename "$$f" .desktop); [ -f "bin/pc/$$n" ] || continue; echo "install $$f"; \
+	    mkdir -p $(DESTDIR)$(PREFIX)/share/applications; \
+	    install -m 644 "$$f" $(DESTDIR)$(PREFIX)/share/applications/; \
+	    for s in 16 24 32 48 64 128 256 512; do \
+	        i=$(DESTDIR)$(PREFIX)/share/icons/hicolor/$${s}x$$s/apps; mkdir -p $$i; \
+	        install -m 644 $$d/icons/png/$$n-$$s.png $$i/$$n.png; done; \
+	done; done
 
 clean:
 	-for d in $(PC_DIRS); do $(MAKE) -C $$d -f Makefile.pc clean; done
