@@ -148,9 +148,14 @@ int localfs_utime(const char *path, long mtime_epoch)
 
 int localfs_remove(const char *path)
 {
-    /* Plain C89 remove() -- unlinks a file or rmdir()s an empty directory
-     * uniformly on POSIX and the Windows CRT, no platform split needed. */
-    return remove(path) == 0;
+    if (remove(path) == 0) return 1;
+#ifdef PLATFORM_WIN
+    /* POSIX remove() takes empty directories too, the Windows CRT's only
+     * files. _rmdir() never touches a file or a non-empty directory. */
+    return _rmdir(path) == 0;
+#else
+    return 0;
+#endif
 }
 
 #endif /* !PLATFORM_AMIGA */

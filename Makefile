@@ -13,6 +13,7 @@
 #                (export VBCC=/path/to/vbcc; optional VC_CONFIG=..., see
 #                the projects' docs/BUILD.md)
 #   make test    host unit tests (libcloudcore/tests: charset, case folding;
+#                libcloudfs/tests: localfs_remove();
 #                libcloudhttp/tests: login guard;
 #                libcloudsync/tests: sync kernel,
 #                no libcurl needed, built with ASan/UBSan)
@@ -38,11 +39,13 @@ amiga:
 
 test:
 	$(MAKE) -C libcloudcore/tests
+	$(MAKE) -C libcloudfs/tests
 	$(MAKE) -C libcloudhttp/tests
 	$(MAKE) -C libcloudsync/tests
 
 clean:
 	-$(MAKE) -C libcloudcore/tests clean
+	-$(MAKE) -C libcloudfs/tests clean
 	-$(MAKE) -C libcloudhttp/tests clean
 	-$(MAKE) -C libcloudsync/tests clean
 	-for l in $(LIBS); do $(MAKE) -C $$l -f Makefile.pc clean LIBDIR=$(CURDIR)/lib/pc; \
