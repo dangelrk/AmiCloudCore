@@ -1,5 +1,9 @@
 # Release-Checkliste (AmiCloud, AmiOwnCloud, AmiVCS)
 
+**Zum Abarbeiten:** [RELEASE-ANLEITUNG.md](RELEASE-ANLEITUNG.md) – die
+Schritte in der richtigen Reihenfolge, mit Mac- und Windows-Teil. Hier stehen
+die Einzelheiten dazu.
+
 Gilt für alle drei Projekte, die diesen Core als Submodul `core/` benutzen.
 Erstes Release: **v0.1 vom 31.10.2026** (Tags in allen vier Repos,
 GitHub-Releases bei AmiCloud, AmiOwnCloud und AmiVCS). Zweites Release:
@@ -57,7 +61,10 @@ drei immer gleich hochsetzen**; `make server-release` bricht sonst ab.
 - Nicht automatisch erfasst, bei Bedarf von Hand anpassen:
   - Beispiele mit Archivnamen: `AmiOwnCloud/docs/INSTALL.md` und
     `AmiOwnCloud-Handbuch.html` (`AmiOwnCloud-0.1.lha`),
-    `AmiVCS/docs/INSTALL.md` und `AmiVCS-Handbuch.html` (`AmiVCS-0.1.lha`).
+    `AmiVCS/docs/INSTALL.md` und `AmiVCS-Handbuch.html` (`AmiVCS-0.1.lha`),
+    `AmiVCS-Handbuch.html` und `AmiVCS-Manual.html` (`AmiVCS-Setup-0.13.exe`),
+    `AmiCloud-Handbuch.html` und `AmiCloud-Manual.html`
+    (`AmiCloud-Desktop-0.13.dmg`).
   - Versionszeilen in den Handbüchern: `AmiCloud.guide` und
     `AmiCloud-Handbuch.html` („Programme 0.1 (2026)“), `AmiVCS.guide`
     und `AmiVCS-Handbuch.html` („Programmversion 0.1“),
@@ -180,10 +187,24 @@ scripts/make_desktop_dmg.sh   # -> build/release/AmiCloud-Desktop-<version>.dmg
 Das Skript bricht ab, wenn das Bundle noch auf Homebrew verweist. Vorher
 den Selbsttest gegen einen Testserver laufen lassen (CMake-Ziel
 `amicloud-desktop-selftest`, Umgebung `AC_TEST_SERVER/USER/PASS`). Die .dmg
-kommt an das AmiCloud-Release. Windows und Linux baut der Autor auf dem
-jeweiligen System.
-Wie Windows- und Linux-Rechner dafür eingerichtet werden:
-[PC-ENTWICKLUNG.md](PC-ENTWICKLUNG.md).
+kommt an das AmiCloud-Release. Linux ist noch nicht gebaut
+([PC-ENTWICKLUNG.md](PC-ENTWICKLUNG.md)).
+
+### Windows-Setups (AmiCloud, AmiVCS)
+
+Auf dem Windows-Rechner (Einrichtung: `AmiCloud/docs/BUILD-WINDOWS.md`), im
+Projekt AmiCloud:
+
+```sh
+sh scripts/windows/build_all.sh AmiCloud AmiVCS   # Probebau vor dem Tag
+sh scripts/windows/release.sh <version>           # nach dem Tag: baut daraus
+sh scripts/windows/release.sh <version> upload    # an das Release hängen
+```
+
+`release.sh` baut in frischen Clones des Tags und mit dessen Datum. Ein Setup
+nie aus dem Arbeitsordner an ein Release hängen: Es trägt dieselbe
+Versionsnummer, kann aber neuere Quellen enthalten. Erstes Release mit
+Windows-Setups ist das nach v0.13; am Tag v0.13 fehlen die Installer noch.
 
 ## 4. Im Emulator testen
 
@@ -232,7 +253,8 @@ Commits und Push nur, wenn der Nutzer es ausdrücklich will.
 
 1. Core committen und pushen, Submodule nachziehen (Abschnitt 2), dann die
    Projekte committen.
-2. Annotierte Tags in **allen vier** Repos:
+2. Annotierte Tags in **allen vier** Repos, nur auf dem Mac und erst nach dem
+   Windows-Probebau. Ein veröffentlichter Tag wird nicht verschoben:
    ```sh
    git tag -a v<version> -m "<Projekt> <version> (<datum>)"
    git push origin main v<version>
@@ -245,7 +267,8 @@ Commits und Push nur, wenn der Nutzer es ausdrücklich will.
    ```
    `AmiSuite-<version>.lha` und `AmiCloud-Desktop-<version>.dmg` kommen
    zusätzlich an das AmiCloud-Release, `<Projekt>-Server-<version>.tar.gz`
-   an AmiCloud bzw. AmiVCS.
+   an AmiCloud bzw. AmiVCS. `<Projekt>-Setup-<version>.exe` hängt danach der
+   Windows-Rechner an (`release.sh … upload`).
    Release-Text auf Deutsch, Aufbau wie bei v0.1: Kurzbeschreibung,
    Installation, Aktualisieren, Dateien. Zusätzlich: **Was ist neu.**
    Der Core bekommt nur einen Tag, kein Release.
