@@ -78,6 +78,10 @@ for p in AmiCloud AmiVCS; do (cd ~/Dev/$p && make server-test) || break; done
 cd ~/Dev/AmiCloud && scripts/make_desktop_dmg.sh
 ```
 
+Nach dem Taggen die Mac-Pakete (Commander, amivcs-gui, Kommandozeile) aus
+frischen Klonen des Tags bauen, siehe
+[RELEASE.md, Mac-Pakete](RELEASE.md#mac-pakete-amicloud-amivcs-amiowncloud).
+
 Danach das Gesamtarchiv AmiSuite packen
 ([RELEASE.md, Abschnitt 3](RELEASE.md#3-bauen)) und die Archive im Emulator
 testen (Abschnitt 4). `git status` muss überall leer sein: Was gebaut wurde,
@@ -106,14 +110,16 @@ V=0.14
 cd ~/Dev/AmiCloud/build/release
 gh release create v$V --repo dangelrk/AmiCloud --title "AmiCloud $V" \
   --notes-file ~/notes-AmiCloud.md AmiCloud-$V.lha AmiCloud-$V.readme \
-  AmiCloud-Server-$V.tar.gz AmiCloud-Desktop-$V.dmg AmiSuite-$V.lha
+  AmiCloud-Server-$V.tar.gz AmiCloud-Desktop-$V.dmg AmiSuite-$V.lha \
+  AmiCloud-$V-macOS.dmg
 cd ~/Dev/AmiVCS/build/release
 gh release create v$V --repo dangelrk/AmiVCS --title "AmiVCS $V" \
   --notes-file ~/notes-AmiVCS.md AmiVCS-$V.lha AmiVCS-$V.readme \
-  AmiVCS-Server-$V.tar.gz
+  AmiVCS-Server-$V.tar.gz AmiVCS-$V-macOS.dmg
 cd ~/Dev/AmiOwnCloud/build/release
 gh release create v$V --repo dangelrk/AmiOwnCloud --title "AmiOwnCloud $V" \
-  --notes-file ~/notes-AmiOwnCloud.md AmiOwnCloud-$V.lha AmiOwnCloud-$V.readme
+  --notes-file ~/notes-AmiOwnCloud.md AmiOwnCloud-$V.lha AmiOwnCloud-$V.readme \
+  AmiOwnCloud-$V-macOS.tar.gz
 ```
 
 ## 6. Windows: Setups bauen und anhängen

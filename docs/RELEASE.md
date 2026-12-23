@@ -194,6 +194,23 @@ den Selbsttest gegen einen Testserver laufen lassen (CMake-Ziel
 kommt an das AmiCloud-Release. Linux ist noch nicht gebaut
 ([PC-ENTWICKLUNG.md](PC-ENTWICKLUNG.md)).
 
+### Mac-Pakete (AmiCloud, AmiVCS, AmiOwnCloud)
+
+Commander, amivcs-gui und die Kommandozeilenprogramme, Qt (`bin/`) im PATH:
+
+```sh
+V=0.14
+for p in AmiCloud AmiVCS AmiOwnCloud; do
+  git clone --recurse-submodules -b v$V https://github.com/dangelrk/$p /tmp/mac-$p &&
+  ~/Dev/AmiCloudCore/tools/make_mac_package.sh /tmp/mac-$p ~/Dev/$p/build/release || break
+done   # -> <Projekt>-<version>-macOS.dmg, bei AmiOwnCloud .tar.gz
+```
+
+Der frische Klon ist nötig, damit keine Objektdateien mit anderer
+Mindestversion hineingeraten (Vorgabe macOS 14.4, änderbar mit
+`MACOSX_DEPLOYMENT_TARGET`). Das Skript bricht ab, wenn ein Programm auf
+Bibliotheken außerhalb von System und Bundle verweist.
+
 ### Windows-Setups (AmiCloud, AmiVCS)
 
 Auf dem Windows-Rechner (Einrichtung: `AmiCloud/docs/BUILD-WINDOWS.md`), im
