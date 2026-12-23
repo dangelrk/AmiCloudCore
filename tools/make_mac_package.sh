@@ -22,8 +22,9 @@ OUT=${2:-$ROOT/build/release}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 
-# aelteste macOS-Version, die Qt 6.12 selbst unterstuetzt
-MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-14.4}
+# Mindestversion ist das macOS, auf dem gebaut und getestet wird; wer eine
+# aeltere braucht, baut selbst (Variable vorher setzen)
+MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-$(sw_vers -productVersion | cut -d. -f1).0}
 export MACOSX_DEPLOYMENT_TARGET
 
 QTDIR=; APP=
@@ -88,7 +89,7 @@ done
 
 cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
 {
-    echo "$NAME $VERSION fuer macOS (Apple Silicon, ab macOS $MACOSX_DEPLOYMENT_TARGET)"
+    echo "$NAME $VERSION fuer macOS (Apple Silicon, ab macOS ${MACOSX_DEPLOYMENT_TARGET%.0})"
     echo
     [ -z "$APP" ] || printf '%s\n\n' "$APP: nach Programme ziehen."
     echo "Tools: Kommandozeilenprogramme ($TOOLS)."

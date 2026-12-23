@@ -195,7 +195,8 @@ done   # -> <Projekt>-<version>-macOS.dmg, bei AmiOwnCloud .tar.gz
 ```
 
 Der frische Klon ist nötig, damit keine Objektdateien mit anderer
-Mindestversion hineingeraten (Vorgabe macOS 14.4, änderbar mit
+Mindestversion hineingeraten (Vorgabe: das macOS des Bau-Rechners, denn nur
+darauf wird getestet; wer eine ältere braucht, baut selbst mit
 `MACOSX_DEPLOYMENT_TARGET`). Das Skript bricht ab, wenn ein Programm auf
 Bibliotheken außerhalb von System und Bundle verweist.
 
