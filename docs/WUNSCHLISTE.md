@@ -23,6 +23,12 @@ Aufwand grob: **S** = ein Abend, **M** = einige Tage, **L** = größeres Vorhabe
   Projekte für Amiga und PC bauen, `check-guide`, AmiDevIDE-ctest auf
   macOS, Linux und Windows, `server-test` mit MariaDB im Container.
   Entlastet jedes Release. Aufwand M.
+  Stand 23.12.2026: zurückgestellt; Linux wird zuerst lokal gebaut und
+  getestet ([PC-ENTWICKLUNG.md](PC-ENTWICKLUNG.md)). Für öffentliche Repos
+  sind die Standard-Runner kostenlos. Danach möglich: Bau bei jedem Push,
+  beim Release-Tag AppImages (Qt) und `.tar.gz` (Kommandozeile). Vorlage für
+  einen Ubuntu-Bau mit Qt 6: `.github/workflows/build.yml` in Thumbarium
+  (baut und testet nur, erzeugt keine Pakete).
 
 ## AmiCloud / AmiOwnCloud
 
