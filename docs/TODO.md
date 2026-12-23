@@ -12,6 +12,14 @@ beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
   (Installer 43.x, älteres `Version`, `lha`) und echte Hardware sind
   ungetestet (RELEASE.md §7).
 
+### AmiCloud
+
+- **`AMICLOUD:` hängt bei abgelehnten Zugangsdaten.** Lehnt der Server die
+  Anmeldung ab (401), kommt ein Zugriff auf das Laufwerk (Testskript mit
+  `Info`, `Dir`, `Type`) nicht zurück, auch nicht mit Ctrl-C. Gefunden am
+  23.12.2026 mit 0.14 in Amiberry; der Handler-Code ist seit 0.13 unverändert.
+  Mit gültigen Zugangsdaten läuft alles.
+
 ### AmiOwnCloud
 
 - **Abgleich bricht ab, wenn der Zielordner auf dem Server fehlt.**
