@@ -129,18 +129,6 @@ Außerdem vor dem Release:
   `grep -l '@[A-Z_]*@' build/dist/*/Install-* build/dist/*/ReadMe` muss leer
   sein.
 
-Das **Gesamtarchiv** AmiSuite hat kein make-Ziel. Erst alle drei
-`make release` ausführen, dann im Verzeichnis AmiCloud:
-
-```sh
-rm -rf /tmp/suite && mkdir /tmp/suite
-for p in AmiCloud AmiOwnCloud AmiVCS; do
-  cp -Rp ../$p/build/dist/$p ../$p/build/dist/$p.info /tmp/suite/
-done
-python3 core/tools/lhapack.py build/release/AmiSuite-<version>.lha /tmp/suite \
-  AmiCloud AmiCloud.info AmiOwnCloud AmiOwnCloud.info AmiVCS AmiVCS.info
-```
-
 ### Server-Pakete (AmiCloud, AmiVCS)
 
 ```sh
@@ -286,7 +274,7 @@ Commits und Push nur, wenn der Nutzer es ausdrücklich will.
      --title "<Projekt> <version>" --notes-file notes.md \
      build/release/<Projekt>-<version>.lha build/release/<Projekt>-<version>.readme
    ```
-   `AmiSuite-<version>.lha` und `AmiCloud-Desktop-<version>.dmg` kommen
+   `AmiCloud-Desktop-<version>.dmg` kommt
    zusätzlich an das AmiCloud-Release, `<Projekt>-Server-<version>.tar.gz`
    an AmiCloud bzw. AmiVCS. `<Projekt>-Setup-<version>.exe` hängt danach der
    Windows-Rechner an (`release.sh … upload`).
@@ -341,7 +329,9 @@ wiki.aminet.net/The_Readme_file.
   enthalten einen Abschnitt Disclaimer (keine Gewährleistung, keine Haftung
   für Datenverlust). Nur ASCII.
   Der Server liegt in AmiCloud und AmiVCS als Schublade `Server` bei.
-- Nur `.lha` und `.readme` hochladen. AmiSuite gibt es nur auf GitHub.
+- Nur `.lha` und `.readme` hochladen. Ein Gesamtarchiv (früher
+  AmiSuite) gibt es seit 0.14 nicht mehr, weil die Programme eigene Versionen
+  bekommen können.
 - **Hochladen** per FTP (das Web-Formular ist derzeit außer Betrieb):
   ```sh
   cd build/release/aminet-<version>

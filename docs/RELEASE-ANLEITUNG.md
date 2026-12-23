@@ -18,7 +18,7 @@ Reihenfolge. Hintergründe und Einzelheiten stehen in
 
 | Wo | Was | Dateien am Release |
 |---|---|---|
-| Mac | Amiga-Archive, Server-Pakete, `.dmg` | `.lha`, `.readme`, `-Server-….tar.gz`, `AmiSuite-….lha`, `.dmg` |
+| Mac | Amiga-Archive, Server-Pakete, `.dmg` | `.lha`, `.readme`, `-Server-….tar.gz`, `.dmg` |
 | Mac | Tags und GitHub-Releases | – |
 | Windows | Setups | `AmiCloud-Setup-….exe`, `AmiVCS-Setup-….exe` |
 
@@ -82,9 +82,7 @@ Nach dem Taggen die Mac-Pakete (Commander, amivcs-gui, Kommandozeile) aus
 frischen Klonen des Tags bauen, siehe
 [RELEASE.md, Mac-Pakete](RELEASE.md#mac-pakete-amicloud-amivcs-amiowncloud).
 
-Danach das Gesamtarchiv AmiSuite packen
-([RELEASE.md, Abschnitt 3](RELEASE.md#3-bauen)) und die Archive im Emulator
-testen (Abschnitt 4). `git status` muss überall leer sein: Was gebaut wurde,
+Danach die Archive im Emulator testen ([RELEASE.md](RELEASE.md), Abschnitt 4). `git status` muss überall leer sein: Was gebaut wurde,
 muss auch committet und gepusht sein.
 
 ## 4. Mac: Tag setzen
@@ -110,8 +108,7 @@ V=0.14
 cd ~/Dev/AmiCloud/build/release
 gh release create v$V --repo dangelrk/AmiCloud --title "AmiCloud $V" \
   --notes-file ~/notes-AmiCloud.md AmiCloud-$V.lha AmiCloud-$V.readme \
-  AmiCloud-Server-$V.tar.gz AmiCloud-Desktop-$V.dmg AmiSuite-$V.lha \
-  AmiCloud-$V-macOS.dmg
+  AmiCloud-Server-$V.tar.gz AmiCloud-Desktop-$V.dmg AmiCloud-$V-macOS.dmg
 cd ~/Dev/AmiVCS/build/release
 gh release create v$V --repo dangelrk/AmiVCS --title "AmiVCS $V" \
   --notes-file ~/notes-AmiVCS.md AmiVCS-$V.lha AmiVCS-$V.readme \

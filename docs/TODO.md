@@ -30,8 +30,6 @@ beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
 
 ### Release-Ablauf
 
-- **AmiSuite-Gesamtarchiv ohne make-Ziel.** Wird von Hand gebaut
-  (RELEASE.md §3). Ein Ziel `make suite` im Projekt AmiCloud wäre sinnvoll.
 - **`make server-test` braucht php und MariaDB** auf dem Bau-Rechner.
   Ausweg: `tools/servertest.py` per ssh auf dem Webserver laufen lassen
   (Wegwerf-Ordner, eigene MariaDB-Instanz); ein make-Ziel dafür fehlt.

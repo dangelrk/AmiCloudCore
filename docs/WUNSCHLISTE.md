@@ -19,9 +19,6 @@ Aufwand grob: **S** = ein Abend, **M** = einige Tage, **L** = größeres Vorhabe
   `docs/BUILD.md`, `AmiDevIDE/INSTALL.md`). Aufwand M.
 - **Englische Website** (planet-rk.de/ami/) mit den englischen Handbüchern.
   Aufwand M.
-- **Gesamt-Installer „Ami-Suite“**: ein Archiv mit allen drei Clients und
-  einem Installer, gemeinsame Einstellungen für Server, Login und Zeitzone.
-  Aufwand M. Vorstufe: ein make-Ziel für das AmiSuite-Archiv (siehe ToDo).
 - **CI mit GitHub Actions**: Toolchain bauen (zwischengespeichert), alle
   Projekte für Amiga und PC bauen, `check-guide`, AmiDevIDE-ctest auf
   macOS, Linux und Windows, `server-test` mit MariaDB im Container.
