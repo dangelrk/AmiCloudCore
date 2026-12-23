@@ -200,7 +200,7 @@ darauf wird getestet; wer eine ältere braucht, baut selbst mit
 `MACOSX_DEPLOYMENT_TARGET`). Das Skript bricht ab, wenn ein Programm auf
 Bibliotheken außerhalb von System und Bundle verweist.
 
-### Windows-Setups (AmiCloud, AmiVCS)
+### Windows-Setups (AmiCloud, AmiVCS, AmiDevIDE)
 
 Auf dem Windows-Rechner (Einrichtung: `AmiCloud/docs/BUILD-WINDOWS.md`), im
 Projekt AmiCloud:
@@ -214,7 +214,8 @@ sh scripts/windows/release.sh <version> upload    # an das Release hängen
 `release.sh` baut in frischen Clones des Tags und mit dessen Datum. Ein Setup
 nie aus dem Arbeitsordner an ein Release hängen: Es trägt dieselbe
 Versionsnummer, kann aber neuere Quellen enthalten. Erstes Release mit
-Windows-Setups ist das nach v0.13; am Tag v0.13 fehlen die Installer noch.
+Windows-Setups ist v0.14. AmiDevIDE: `release.sh <version> build AmiDevIDE`
+und `… upload AmiDevIDE`; am Tag v0.9 fehlt das Setup-Skript noch.
 
 ## 4. Im Emulator testen
 

@@ -20,9 +20,9 @@ Reihenfolge. Hintergründe und Einzelheiten stehen in
 |---|---|---|
 | Mac | Amiga-Archive, Server-Pakete, `.dmg` | `.lha`, `.readme`, `-Server-….tar.gz`, `.dmg` |
 | Mac | Tags und GitHub-Releases | – |
-| Windows | Setups | `AmiCloud-Setup-….exe`, `AmiVCS-Setup-….exe` |
+| Windows | Setups | `AmiCloud-Setup-….exe`, `AmiVCS-Setup-….exe`, `AmiDevIDE-Setup-….exe` |
 
-AmiOwnCloud und AmiDevIDE haben bisher kein Windows-Setup.
+AmiOwnCloud hat kein Windows-Setup.
 
 ## Einmal einrichten (Windows)
 
@@ -46,7 +46,8 @@ gh auth login                 # GitHub.com, HTTPS, Login with a web browser
 5. Alle drei Projekte committen und pushen. **Noch kein Tag.**
 
 AmiDevIDE hat eine eigene Version (`ide/core/include/aide/aide_version.h`) und
-ist nur dran, wenn es dort Neues gibt.
+ist nur dran, wenn es dort Neues gibt. Dafür gelten dieselben Schritte mit der
+eigenen Nummer; die Windows-Befehle stehen in Schritt 6.
 
 ## 2. Windows: Probebau
 
@@ -139,6 +140,17 @@ sh scripts/windows/release.sh 0.14 upload
 
 Das prüft am Ende, ob die Größen am Release stimmen. Vorhandene Dateien
 ersetzt es nicht.
+
+**AmiDevIDE** (eigene Version, hier 0.10) wird dazugeschrieben, der Probebau in
+Schritt 2 heißt `build_all.sh AmiDevIDE`:
+
+```sh
+sh scripts/windows/release.sh 0.10 build AmiDevIDE
+sh scripts/windows/release.sh 0.10 upload AmiDevIDE
+```
+
+Steht im Release-Text noch, dass das Setup „folgt“, den Text danach anpassen
+(`gh release edit v<version> --repo dangelrk/<Projekt> --notes-file …`).
 
 ## 7. Mac: Website und Aminet
 
