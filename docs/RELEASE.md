@@ -31,7 +31,11 @@ Amiga-Uhr; Haftungsausschluss in den Aminet-Readmes). Elftes Release: **v0.11 vo
 (Dateinamen über 30 Zeichen auf FFS: Handler lehnen ab, Abgleich überspringt,
 AmiVCS-Amiga-Modus; AmiVCS: Diff und Merge, gesperrte Dateien brechen nichts
 mehr ab, Fortschritt beim Stagen; mindestens AmiSSL 5.27; gebaut mit der
-Toolchain aus `~/Dev/AmiDevIDE/toolchain`).
+Toolchain aus `~/Dev/AmiDevIDE/toolchain`). Danach **v0.13 vom 13.12.2026**
+(AmiSSL 6.2, englische Handbücher, AmiVCS mit Tags und Blame; 0.12 wurde nicht
+veröffentlicht) und **v0.14 vom 23.12.2026** (Verwaltungskonto `admin` auf den
+Servern, eigene Icons und Laufwerkssymbole, Programmsymbole und
+Windows-Setups der PC-Programme).
 
 ## 1. Version hochsetzen – Pflicht
 
@@ -62,9 +66,9 @@ drei immer gleich hochsetzen**; `make server-release` bricht sonst ab.
   - Beispiele mit Archivnamen: `AmiOwnCloud/docs/INSTALL.md` und
     `AmiOwnCloud-Handbuch.html` (`AmiOwnCloud-0.1.lha`),
     `AmiVCS/docs/INSTALL.md` und `AmiVCS-Handbuch.html` (`AmiVCS-0.1.lha`),
-    `AmiVCS-Handbuch.html` und `AmiVCS-Manual.html` (`AmiVCS-Setup-0.13.exe`),
+    `AmiVCS-Handbuch.html` und `AmiVCS-Manual.html` (`AmiVCS-Setup-0.14.exe`),
     `AmiCloud-Handbuch.html` und `AmiCloud-Manual.html`
-    (`AmiCloud-Desktop-0.13.dmg`).
+    (`AmiCloud-Desktop-0.14.dmg`, `AmiCloud-Setup-0.14.exe`).
   - Versionszeilen in den Handbüchern: `AmiCloud.guide` und
     `AmiCloud-Handbuch.html` („Programme 0.1 (2026)“), `AmiVCS.guide`
     und `AmiVCS-Handbuch.html` („Programmversion 0.1“),
@@ -84,7 +88,7 @@ drei immer gleich hochsetzen**; `make server-release` bricht sonst ab.
   - ReadMe in der Schublade (`install/amiga/ReadMe`, englisch und deutsch)
     und `aminet.readme` (englisch mit deutschem Abschnitt) zweisprachig
     pflegen.
-  - Beispielantworten von `status` (`"version":"0.13"`): `docs/INSTALL.md`
+  - Beispielantworten von `status` (`"version":"0.14"`): `docs/INSTALL.md`
     (AmiCloud, AmiVCS), `AmiCloud/docs/api/API.md`, die vier AmiVCS-Handbücher.
 
 ## 2. Core zuerst, dann Submodule
