@@ -35,13 +35,19 @@ Toolchain aus `~/Dev/AmiDevIDE/toolchain`). Danach **v0.13 vom 13.12.2026**
 (AmiSSL 6.2, englische Handbücher, AmiVCS mit Tags und Blame; 0.12 wurde nicht
 veröffentlicht) und **v0.14 vom 23.12.2026** (Verwaltungskonto `admin` auf den
 Servern, eigene Icons und Laufwerkssymbole, Programmsymbole und
-Windows-Setups der PC-Programme).
+Windows-Setups der PC-Programme). **v0.15 vom 31.12.2026** nur für AmiCloud
+und AmiOwnCloud (Laufwerke hängen nicht mehr bei abgelehnter Anmeldung,
+ehrliche Fehler beim Hochladen, Passwort als Sternchen); AmiVCS bleibt ohne
+eigene Änderungen bei 0.14 und auf dem älteren Core-Stand.
 
 ## 1. Version hochsetzen – Pflicht
 
 Die Version der Programme steht in `libcloudcore/include/cloudcore/version.h`,
-die der Server in `server/includes/Version.php` (AmiCloud und AmiVCS). **Alle
-drei immer gleich hochsetzen**; `make server-release` bricht sonst ab.
+die der Server in `server/includes/Version.php` (AmiCloud und AmiVCS). **Im
+selben Projekt immer beide gleich hochsetzen**; `make server-release` bricht
+sonst ab. Ein Projekt ohne Änderungen darf ein Release auslassen: Es behält
+Core-Stand und Version und nimmt beim nächsten Mal die dann aktuelle Nummer
+(so AmiVCS bei 0.15).
 
 ```c
 #define AC_VERSION "0.2"         /* version.revision, beides Zahlen */
@@ -68,7 +74,7 @@ drei immer gleich hochsetzen**; `make server-release` bricht sonst ab.
     `AmiVCS/docs/INSTALL.md` und `AmiVCS-Handbuch.html` (`AmiVCS-0.1.lha`),
     `AmiVCS-Handbuch.html` und `AmiVCS-Manual.html` (`AmiVCS-Setup-0.14.exe`),
     `AmiCloud-Handbuch.html` und `AmiCloud-Manual.html`
-    (`AmiCloud-Desktop-0.14.dmg`, `AmiCloud-Setup-0.14.exe`).
+    (`AmiCloud-Desktop-0.15.dmg`, `AmiCloud-Setup-0.15.exe`).
   - Versionszeilen in den Handbüchern: `AmiCloud.guide` und
     `AmiCloud-Handbuch.html` („Programme 0.1 (2026)“), `AmiVCS.guide`
     und `AmiVCS-Handbuch.html` („Programmversion 0.1“),
@@ -226,7 +232,8 @@ sh scripts/windows/release.sh <version> upload    # an das Release hängen
 `release.sh` baut in frischen Clones des Tags und mit dessen Datum. Ein Setup
 nie aus dem Arbeitsordner an ein Release hängen: Es trägt dieselbe
 Versionsnummer, kann aber neuere Quellen enthalten. Erstes Release mit
-Windows-Setups ist v0.14. AmiDevIDE: `release.sh <version> build AmiDevIDE`
+Windows-Setups ist v0.14. Nur ein Projekt (wie bei 0.15):
+`release.sh 0.15 build AmiCloud` und `… upload AmiCloud`. AmiDevIDE: `release.sh <version> build AmiDevIDE`
 und `… upload AmiDevIDE`; am Tag v0.9 fehlt das Setup-Skript noch.
 
 ## 4. Im Emulator testen
@@ -312,7 +319,7 @@ Der Bau übernimmt Versionsnummern und Handbuchtexte selbst und warnt, wenn die
 Bilder aus einer älteren Version stammen. Geänderte Oberflächen neu aufnehmen,
 die Texte in `website/src/` durchsehen. Hochgeladen wird nur auf Zuruf.
 
-## 6. Aminet (noch nie gemacht)
+## 6. Aminet
 
 Regeln: wiki.aminet.net/Uploading_instructions und
 wiki.aminet.net/The_Readme_file.
