@@ -37,7 +37,10 @@ veröffentlicht) und **v0.14 vom 23.12.2026** (Verwaltungskonto `admin` auf den
 Servern, eigene Icons und Laufwerkssymbole, Programmsymbole und
 Windows-Setups der PC-Programme). **v0.15 vom 31.12.2026** (Laufwerke
 hängen nicht mehr bei abgelehnter Anmeldung, ehrliche Fehler beim Hochladen,
-Passwort als Sternchen; AmiVCS nur mit den Korrekturen aus `http_amiga.c`).
+Passwort als Sternchen; AmiVCS nur mit den Korrekturen aus `http_amiga.c`)
+und **v0.16 vom 31.12.2026** (falsche Amiga-Uhr wird erkannt und in einem
+Fenster gemeldet statt „Keine Diskette“; gleichzeitige Zugriffe auf die
+Laufwerke warten, statt mit „Objekt nicht gefunden“ zu scheitern).
 
 ## 1. Version hochsetzen – Pflicht
 
@@ -71,9 +74,9 @@ Projekt selbst nichts geändert hat, bringt der Core oft Korrekturen mit
   - Beispiele mit Archivnamen: `AmiOwnCloud/docs/INSTALL.md` und
     `AmiOwnCloud-Handbuch.html` (`AmiOwnCloud-0.1.lha`),
     `AmiVCS/docs/INSTALL.md` und `AmiVCS-Handbuch.html` (`AmiVCS-0.1.lha`),
-    `AmiVCS-Handbuch.html` und `AmiVCS-Manual.html` (`AmiVCS-Setup-0.15.exe`),
+    `AmiVCS-Handbuch.html` und `AmiVCS-Manual.html` (`AmiVCS-Setup-0.16.exe`),
     `AmiCloud-Handbuch.html` und `AmiCloud-Manual.html`
-    (`AmiCloud-Desktop-0.15.dmg`, `AmiCloud-Setup-0.15.exe`).
+    (`AmiCloud-Desktop-0.16.dmg`, `AmiCloud-Setup-0.16.exe`).
   - Versionszeilen in den Handbüchern: `AmiCloud.guide` und
     `AmiCloud-Handbuch.html` („Programme 0.1 (2026)“), `AmiVCS.guide`
     und `AmiVCS-Handbuch.html` („Programmversion 0.1“),
