@@ -1573,6 +1573,31 @@ static void t_remote_root_message(void)
     env_free(&e);
 }
 
+/* a relative root (AmiCloud: below basepath) is looked up relative, too */
+static char g_first_list[64];
+static int rel_list(SyncTransport *t, const char *p, SyncRemoteEntry **out, int *n)
+{
+    (void)t;
+    *out = NULL; *n = 0;
+    if (strcmp(p, "Docs") == 0) return 0;          /* there, but unreadable */
+    snprintf(g_first_list, sizeof(g_first_list), "<%s>", p);
+    if (p[0]) return 1;                            /* "/": something else entirely */
+    *out = (SyncRemoteEntry *)calloc(1, sizeof(**out));
+    strcpy((*out)->name, "Docs"); (*out)->is_dir = 1; *n = 1;
+    return 1;
+}
+static void t_remote_root_relative(void)
+{
+    Env e; env_init(&e, FAKE_AMICLOUD);
+    e.f.t.list = rel_list;
+    lw(&e, "a.txt", "alpha", T0);
+    run_root(&e, "Docs", 0);
+    CHECK(e.s.aborted);
+    CHECK(strcmp(g_first_list, "<>") == 0);
+    CHECK(strstr(g_last_error, "nicht lesbar") != NULL);
+    env_free(&e);
+}
+
 /* a dry run of a new pair whose remote folder does not exist yet */
 static void t_dry_run_new_pair(void)
 {
@@ -2829,6 +2854,7 @@ static const Test tests[] = {
     { "S3: fremdes Stand-Format wird verworfen",        t_foreign_format, NULL },
     { "Erstabgleich legt auch Oberordner an",           t_remote_root_nested, NULL },
     { "Meldung: Server-Ordner fehlt / nicht lesbar",    t_remote_root_message, NULL },
+    { "Meldung: relativer Server-Ordner",               t_remote_root_relative, NULL },
     { "S4: verschwundene Server-Wurzel bricht ab",      t_remote_root_gone, NULL },
     { "Probelauf eines neuen Paars ohne Server-Ordner", t_dry_run_new_pair, NULL },
     { "S2: Abbruch vor dem Lauf",                          r_break_ignored,                NULL },

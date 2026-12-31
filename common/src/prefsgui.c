@@ -143,7 +143,8 @@ static __saveds ULONG secret_edit_func(__reg("a0") struct Hook *hook,
     if (*msg != SGH_KEY) return 0;
     if (!(sgw->Actions & SGA_USE)) return 1;
     if (!prefs_secret_edit(sec, (char *)sgw->WorkBuffer, sgw->BufferPos,
-                           sgw->EditOp == EO_REPLACECHAR, sgw->EditOp == EO_RESET)) {
+                           sgw->EditOp == EO_REPLACECHAR,
+                           sgw->EditOp == EO_RESET || sgw->EditOp == EO_UNDO)) {
         sgw->Actions &= ~SGA_USE;
         sgw->Actions |= SGA_BEEP;
     }

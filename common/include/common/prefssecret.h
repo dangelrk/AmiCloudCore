@@ -68,6 +68,10 @@ static int prefs_secret_edit(PrefsSecret *s, char *work, int pos, int replaced, 
     for (i = 0; i < n; i++)              /* everything else must be mask */
         if (work[i] != '*' && (i < from || i >= from + ins)) return 0;
 
+    /* several asterisks at once are a copy of the mask (paste, somebody
+     * else's undo), not a password */
+    if (ins > 1 && (int)strspn(work + from, "*") >= ins) return 0;
+
     memmove(s->text + from + ins, s->text + from + del, (size_t)(s->len - from - del) + 1);
     memcpy(s->text + from, work + from, (size_t)ins);
     memset(work, '*', (size_t)n);

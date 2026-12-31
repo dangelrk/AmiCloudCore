@@ -1762,6 +1762,10 @@ static int remote_root_exists(SyncTransport *t, const char *remote_root)
     return ok;
 }
 
+/* A request that failed only after this long was a timeout: do not send
+ * another one just to word the message better. */
+#define SYNC_DEAD_SECS 10
+
 /* Creates the remote root of a first sync, with the folders above it if
  * need be: MKCOL and the like only ever make the last one. The result is
  * not needed -- the listing that follows tells. Returns 0 if the server
@@ -1770,9 +1774,10 @@ static int remote_mkdir_p(SyncTransport *t, const char *remote_root)
 {
     char part[AC_MAX_PATH];
     size_t i, len = strlen(remote_root);
+    long t0 = (long)time(NULL);
 
     if (t->mkdir_quiet(t, remote_root) == 0 || len >= sizeof(part)) return 1;
-    if (ui_break_pending() || !remote_root_exists(t, "/")) return 0;
+    if (ui_break_pending() || (long)time(NULL) - t0 >= SYNC_DEAD_SECS || !remote_root_exists(t, "/")) return 0;
     for (i = 1; i < len; i++) {
         if (remote_root[i] != '/' || remote_root[i - 1] == '/') continue;
         if (ui_break_pending()) return 1;
@@ -1791,9 +1796,9 @@ static int remote_root_missing(SyncTransport *t, const char *remote_root)
 {
     char part[AC_MAX_PATH];
     const char *p = remote_root;
-    size_t plen = 1;
+    size_t plen = remote_root[0] == '/' ? 1 : 0;   /* relative: to the base path */
 
-    strcpy(part, "/");
+    strcpy(part, plen ? "/" : "");
     for (;;) {
         SyncRemoteEntry *e = NULL;
         int n = 0, i, found = 0;
@@ -1807,8 +1812,8 @@ static int remote_root_missing(SyncTransport *t, const char *remote_root)
             found = strlen(e[i].name) == cl && memcmp(e[i].name, p, cl) == 0;
         free(e);
         if (!found) return 1;
-        if (plen > 1) part[plen++] = '/';
-        if (plen + cl >= sizeof(part)) return 0;
+        if (plen > 0 && part[plen - 1] != '/') part[plen++] = '/';
+        if (plen + cl + 1 >= sizeof(part)) return 0;
         memcpy(part + plen, p, cl);
         plen += cl;
         part[plen] = '\0';
@@ -1859,6 +1864,7 @@ void cloudsync_run_ex(SyncTransport *t, const char *local_root, const char *remo
     int         run_name_max = 255;
     int         selection_changed;
     int         errors_before, viruses_before;   /* before the current action */
+    long        scan_time;
     int         server_answers = 1;   /* 0: creating the remote root found it dead */
     int         use_delta = 0;   /* remote index from the delta feed (phase 6) */
 
@@ -1970,6 +1976,7 @@ void cloudsync_run_ex(SyncTransport *t, const char *local_root, const char *remo
     /* S1: both trees must be scanned completely, or nothing happens at
      * all -- a missing subtree would otherwise look deleted. */
     errpath[0] = '\0';
+    scan_time = (long)time(NULL);
     if (use_delta) {
         int d = index_remote_from_delta(t, remote_root, opts, &old_st, &ridx, verbose);
         if (d < 0) {
@@ -1998,7 +2005,8 @@ void cloudsync_run_ex(SyncTransport *t, const char *local_root, const char *remo
     if (scan_ok)
         scan_ok = index_local_tree_sync(local_root, "", "", opts, &lidx, &old_st, &namemap,
                                         errpath, sizeof(errpath));
-    if (!scan_ok && server_answers && strcmp(errpath, remote_root) == 0 && remote_root_missing(t, remote_root)) {
+    if (!scan_ok && server_answers && strcmp(errpath, remote_root) == 0 &&
+        (long)time(NULL) - scan_time < SYNC_DEAD_SECS && remote_root_missing(t, remote_root)) {
         ui_notify(UI_ERROR, old_st.n > 0
                   ? "Abgleich abgebrochen, nichts geaendert: den Ordner %s gibt es auf dem Server nicht mehr"
                   : "Abgleich abgebrochen, nichts geaendert: der Ordner %s fehlt auf dem Server und laesst sich nicht anlegen",

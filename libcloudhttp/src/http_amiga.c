@@ -139,6 +139,7 @@ static void hlog_fn(const char *fmt, ...)
     if (http_log_bptr && http_log_path[0]) {
         char buf[512]; LONG len;
         va_start(ap, fmt); len = (LONG)vsnprintf(buf, sizeof(buf), fmt, ap); va_end(ap);
+        if (len > (LONG)sizeof(buf) - 1) len = sizeof(buf) - 1;   /* cut off */
         if (len > 0) http_write_log(buf, len);
     } else if (ac_verbose) {
         va_start(ap, fmt); vfprintf(stderr, fmt, ap); va_end(ap);
@@ -174,6 +175,7 @@ static void herr_fn(const char *fmt, ...)
     if (http_log_bptr && http_log_path[0]) {
         char buf[512]; LONG len;
         va_start(ap, fmt); len = (LONG)vsnprintf(buf, sizeof(buf), fmt, ap); va_end(ap);
+        if (len > (LONG)sizeof(buf) - 1) len = sizeof(buf) - 1;   /* cut off */
         if (len > 0) http_write_log(buf, len);
     } else if (ac_errors_to_stderr) {
         va_start(ap, fmt); vfprintf(stderr, fmt, ap); va_end(ap);
@@ -190,6 +192,7 @@ void ac_log_printf(const char *fmt, ...)
     if (http_log_bptr && http_log_path[0]) {
         char buf[512]; LONG len;
         va_start(ap, fmt); len = (LONG)vsnprintf(buf, sizeof(buf), fmt, ap); va_end(ap);
+        if (len > (LONG)sizeof(buf) - 1) len = sizeof(buf) - 1;   /* cut off */
         if (len > 0) http_write_log(buf, len);
     } else if (ac_verbose) {
         va_start(ap, fmt); vfprintf(stderr, fmt, ap); va_end(ap);

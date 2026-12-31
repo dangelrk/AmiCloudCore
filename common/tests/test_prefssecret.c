@@ -46,6 +46,7 @@ int main(void)
                 if (n + k > max) continue;
                 for (i = 0; i < k; i++) ins[i] = chars[rand() % (int)(sizeof(chars) - 1)];
                 ins[k] = '\0';
+                if (k > 1 && only_stars(ins)) ins[0] = 'x';   /* refused, see below */
                 splice(plain, pos, 0, ins); splice(gad, pos, 0, ins); pos += k;
                 break;
             case 2:                                  /* delete forward */
@@ -80,6 +81,8 @@ int main(void)
     strcpy(gad, "******");  CHECK(!prefs_secret_edit(&sec, gad, 0, 0, 1));
     strcpy(gad, "***********"); CHECK(!prefs_secret_edit(&sec, gad, 11, 0, 0));
     strcpy(gad, "********"); CHECK(!prefs_secret_edit(&sec, gad, 1, 0, 0));
+    CHECK(strcmp(sec.text, "geheim") == 0);
+    strcpy(gad, "*********"); CHECK(!prefs_secret_edit(&sec, gad, 3, 0, 0));   /* pasted mask */
     CHECK(strcmp(sec.text, "geheim") == 0);
     /* clear */
     strcpy(gad, ""); CHECK(prefs_secret_edit(&sec, gad, 0, 0, 0));
