@@ -12,6 +12,14 @@ beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
   (Installer 43.x, älteres `Version`, `lha`) und echte Hardware sind
   ungetestet (RELEASE.md §7).
 
+### AmiCloud
+
+- **Einmaliger Hänger beim Hochladen, ungeklärt** (31.12.2026, Emulator):
+  `amicloud-worker` blieb bei einer 900-KB-Datei stehen, vor dem ersten
+  gesendeten Byte (letzte Log-Zeile `main: dispatching cmd=3`). Über 70
+  weitere Läufe waren in Ordnung, auch im Quelltext fand sich nichts. Tritt
+  es wieder auf: Bildschirmfoto (Guru?) und Zustand des Worker-Tasks festhalten.
+
 ### AmiDevIDE
 
 - Derzeit keine offenen Punkte.
