@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 #
 # project.mk -- shared top-level build logic for the projects that embed

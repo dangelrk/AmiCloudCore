@@ -2,7 +2,7 @@
 .BRA {
 .KET }
 ; Install-Datei -- Hilfsskript der Shell-Installer (Install-*.shell)
-; SPDX-License-Identifier: GPL-3.0-or-later
+; SPDX-License-Identifier: GPL-3.0-only
 ; Copyright (C) 2026 Ronny Krueger
 ;
 ; Aufruf aus der Installationsschublade:

@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 # Mac-Paket eines Projekts (Apple Silicon): Qt-Programm und
 # Kommandozeilenprogramme. AmiCloud Desktop hat ein eigenes Skript
@@ -100,7 +100,7 @@ cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
     echo "Kommandozeilenprogramme geht nach dem Kopieren auch:"
     echo "  xattr -d com.apple.quarantine <Programm>"
     echo
-    echo "Experimentell, Benutzung auf eigene Gefahr. Lizenz: GPL-3.0-or-later."
+    echo "Experimentell, Benutzung auf eigene Gefahr. Lizenz: GPLv3."
     echo "Quellen und Handbuch: https://github.com/dangelrk/$NAME"
 } > "$STAGE/LIESMICH.txt"
 

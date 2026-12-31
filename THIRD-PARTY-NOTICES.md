@@ -1,6 +1,6 @@
 # Fremdkomponenten / Third-party notices
 
-AmiCloudCore steht unter der GNU General Public License v3 oder später
+AmiCloudCore steht unter der GNU General Public License v3
 (siehe [LICENSE](LICENSE)). Ausgenommen ist folgende eingebettete
 Fremdkomponente, die unter ihrer eigenen, GPL-kompatiblen Lizenz steht:
 

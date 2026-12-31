@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 # libcloudhttp — HTTP/HTTPS transport (libcurl) + cmd_*() API (list/get/
 # put/del/info/mkdir/rename/setcomment/setprotect/setdate/*_buf/*_raw).

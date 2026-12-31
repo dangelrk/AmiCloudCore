@@ -2,11 +2,11 @@ Third-party notices / Fremdkomponenten
 ======================================
 
 The programs of this package are licensed under the GNU General Public
-License, version 3 or later (see LICENSE). They contain the following
+License, version 3 (see LICENSE). They contain the following
 third-party component under its own, GPL-compatible license:
 
 Die Programme dieses Pakets stehen unter der GNU General Public License,
-Version 3 oder spaeter (siehe LICENSE). Sie enthalten folgende
+Version 3 (siehe LICENSE). Sie enthalten folgende
 Fremdkomponente unter ihrer eigenen, GPL-kompatiblen Lizenz:
 
 ----------------------------------------------------------------------

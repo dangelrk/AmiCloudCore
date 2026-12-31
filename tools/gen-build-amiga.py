@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 """
 gen-build-amiga.py -- generate the native AmigaOS build script "Build-Amiga"
@@ -159,7 +159,7 @@ def generate(proj, name):
 
     head = [
         f"; Build-Amiga -- natives Bauen von {name} auf AmigaOS 3.x mit vbcc",
-        "; SPDX-License-Identifier: GPL-3.0-or-later",
+        "; SPDX-License-Identifier: GPL-3.0-only",
         ";",
         "; Aufruf im Projekt-Wurzelverzeichnis (dort, wo core/ liegt):",
         ";     Execute Build-Amiga",

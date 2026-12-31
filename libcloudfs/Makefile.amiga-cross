@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 # libcloudfs — AmigaOS 3.x (VBCC), CROSS-compiled from a host (macOS/
 # Linux/Windows) using the toolchain described in

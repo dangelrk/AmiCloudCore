@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Ronny Krueger
 # libcloudsync — two-way local<->cloud folder sync engine (cloudsync_run,
 # ex-panel_sync). Linked by AmiCloud's apps/amicloud-sync one-shot CLI (roadmap

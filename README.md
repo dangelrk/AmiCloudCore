@@ -84,7 +84,7 @@ make clean
 
 ## Lizenz
 
-GNU General Public License v3 oder später, siehe [LICENSE](LICENSE).
+GNU General Public License v3, siehe [LICENSE](LICENSE).
 Parson (JSON-Parser) steht unter der MIT-Lizenz, siehe
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
