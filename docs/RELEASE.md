@@ -42,6 +42,15 @@ und **v0.16 vom 31.12.2026** (falsche Amiga-Uhr wird erkannt und in einem
 Fenster gemeldet statt „Keine Diskette“; gleichzeitige Zugriffe auf die
 Laufwerke warten, statt mit „Objekt nicht gefunden“ zu scheitern).
 
+**Vorgemerkt für v0.17** (Stand 31.12.2026, noch nicht veröffentlicht):
+AmiCloud Commander (MUI) mit Startfenster, Anzeige der Netzwerkschritte und
+Abbrechen; im Core dafür `http_step_hook` in `http_amiga.c` (ohne Hook ändert
+sich für Laufwerke, Abgleich und Shell nichts). In den vier
+AmiCloud-Handbüchern steht der Eintrag schon als „0.17 (in Vorbereitung)“ bzw.
+„(in preparation)“: beim Release durch das Datum ersetzen und die
+`$VER` beider Guides auf 1.11 setzen. AmiOwnCloud: Guide
+und Handbuch mit „getestet unter Windows 11“ und dem ZIP sind schon in `main`.
+
 ## 1. Version hochsetzen – Pflicht
 
 Die Version der Programme steht in `libcloudcore/include/cloudcore/version.h`,
