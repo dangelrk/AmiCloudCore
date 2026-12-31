@@ -1573,6 +1573,30 @@ static void t_remote_root_message(void)
     env_free(&e);
 }
 
+/* a slow server is not a dead one: only the timeout counts */
+static void slow_mkdir_hook(FakeTransport *f, FakeOp op, const char *path, void *ud)
+{
+    (void)path;
+    if (op == FOP_MKDIR && f->calls[FOP_MKDIR] == 1) sleep((unsigned)*(int *)ud);
+}
+static void t_remote_root_slow(void)
+{
+    int k, secs = 2;
+    for (k = 0; k < 2; k++) {
+        static AcConfig cfg;
+        Env e; env_init(&e, FAKE_WEBDAV);
+        memset(&cfg, 0, sizeof(cfg));
+        cfg.timeout = k ? 2 : 30;
+        e.f.t.cfg = &cfg;
+        e.f.hook = slow_mkdir_hook; e.f.hook_ud = &secs;
+        lw(&e, "a.txt", "alpha", T0);
+        run_root(&e, "/x/y", 0);
+        CHECK_EQ(e.f.calls[FOP_MKDIR], k ? 1 : 3);
+        CHECK_EQ(e.s.uploaded, k ? 0 : 1);
+        env_free(&e);
+    }
+}
+
 /* a relative root (AmiCloud: below basepath) is looked up relative, too */
 static char g_first_list[64];
 static int rel_list(SyncTransport *t, const char *p, SyncRemoteEntry **out, int *n)
@@ -2855,6 +2879,7 @@ static const Test tests[] = {
     { "Erstabgleich legt auch Oberordner an",           t_remote_root_nested, NULL },
     { "Meldung: Server-Ordner fehlt / nicht lesbar",    t_remote_root_message, NULL },
     { "Meldung: relativer Server-Ordner",               t_remote_root_relative, NULL },
+    { "Langsamer Server ist kein toter Server",         t_remote_root_slow, NULL },
     { "S4: verschwundene Server-Wurzel bricht ab",      t_remote_root_gone, NULL },
     { "Probelauf eines neuen Paars ohne Server-Ordner", t_dry_run_new_pair, NULL },
     { "S2: Abbruch vor dem Lauf",                          r_break_ignored,                NULL },

@@ -1762,9 +1762,15 @@ static int remote_root_exists(SyncTransport *t, const char *remote_root)
     return ok;
 }
 
-/* A request that failed only after this long was a timeout: do not send
- * another one just to word the message better. */
-#define SYNC_DEAD_SECS 10
+/* 1 if a request that began at t0 failed by running into the timeout: do
+ * not send (and wait for) another one just to word the message better.
+ * Nothing shorter will do -- the first TLS handshake alone takes up to a
+ * minute on a slow 68k. */
+static int ran_into_timeout(const SyncTransport *t, long t0)
+{
+    long limit = t->cfg && t->cfg->timeout > 0 ? (long)t->cfg->timeout : 120;
+    return (long)time(NULL) - t0 >= limit;
+}
 
 /* Creates the remote root of a first sync, with the folders above it if
  * need be: MKCOL and the like only ever make the last one. The result is
@@ -1777,7 +1783,7 @@ static int remote_mkdir_p(SyncTransport *t, const char *remote_root)
     long t0 = (long)time(NULL);
 
     if (t->mkdir_quiet(t, remote_root) == 0 || len >= sizeof(part)) return 1;
-    if (ui_break_pending() || (long)time(NULL) - t0 >= SYNC_DEAD_SECS || !remote_root_exists(t, "/")) return 0;
+    if (ui_break_pending() || ran_into_timeout(t, t0) || !remote_root_exists(t, "/")) return 0;
     for (i = 1; i < len; i++) {
         if (remote_root[i] != '/' || remote_root[i - 1] == '/') continue;
         if (ui_break_pending()) return 1;
@@ -2006,7 +2012,7 @@ void cloudsync_run_ex(SyncTransport *t, const char *local_root, const char *remo
         scan_ok = index_local_tree_sync(local_root, "", "", opts, &lidx, &old_st, &namemap,
                                         errpath, sizeof(errpath));
     if (!scan_ok && server_answers && strcmp(errpath, remote_root) == 0 &&
-        (long)time(NULL) - scan_time < SYNC_DEAD_SECS && remote_root_missing(t, remote_root)) {
+        !ran_into_timeout(t, scan_time) && remote_root_missing(t, remote_root)) {
         ui_notify(UI_ERROR, old_st.n > 0
                   ? "Abgleich abgebrochen, nichts geaendert: den Ordner %s gibt es auf dem Server nicht mehr"
                   : "Abgleich abgebrochen, nichts geaendert: der Ordner %s fehlt auf dem Server und laesst sich nicht anlegen",
