@@ -141,8 +141,7 @@ sh scripts/windows/release.sh 0.14 upload
 Das prüft am Ende, ob die Größen am Release stimmen. Vorhandene Dateien
 ersetzt es nicht.
 
-Ist nur eines der beiden Projekte erschienen (0.15: nur AmiCloud), kommt sein
-Name dazu:
+Soll nur eines der beiden Projekte gebaut werden, kommt sein Name dazu:
 
 ```sh
 sh scripts/windows/release.sh 0.15 build AmiCloud
