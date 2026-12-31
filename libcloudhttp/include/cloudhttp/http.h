@@ -29,6 +29,14 @@ typedef struct {
     int   aborted;
 } HttpResponse;
 
+#ifdef PLATFORM_AMIGA
+/* 1 if the last request failed because memory ran out, here or in
+ * cmd_get_buf()/webdavcmd_get_buf() and their _range variants: that comes
+ * back as status 0 or 200 and would pass for a network or server error.
+ * Every request resets it. */
+extern int http_out_of_memory;
+#endif
+
 /*
  * Send an HTTP/HTTPS request and return the response body in memory.
  *

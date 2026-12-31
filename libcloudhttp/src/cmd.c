@@ -1428,6 +1428,7 @@ int cmd_get_buf(const AcConfig *cfg, const char *remote_path, char **out, long *
 #ifdef PLATFORM_AMIGA
         ac_log_printf("get_buf: AllocVec(%ld)...\n", (long)(len > 0 ? len : 1));
         buf = (char *)AllocVec((ULONG)(len > 0 ? len : 1), MEMF_PUBLIC);
+        if (!buf) http_out_of_memory = 1;
         ac_log_printf("get_buf: AllocVec -> %p\n", (void *)buf);
 #else
         buf = (char *)malloc((size_t)(len > 0 ? len : 1));
@@ -1483,6 +1484,7 @@ int cmd_get_range(const AcConfig *cfg, const char *remote_path, long offset, lon
     n = resp->body_len > len ? len : (resp->body_len > 0 ? resp->body_len : 0);
 #ifdef PLATFORM_AMIGA
     buf = (char *)AllocVec((ULONG)(n > 0 ? n : 1), MEMF_PUBLIC);
+    if (!buf) http_out_of_memory = 1;
 #else
     buf = (char *)malloc((size_t)(n > 0 ? n : 1));
 #endif

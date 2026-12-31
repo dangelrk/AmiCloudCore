@@ -14,9 +14,10 @@ beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
 
 ### AmiCloud
 
-- **Zu wenig Speicher meldet der Handler als „disk full“** (`actions.c`,
-  `act_write`/`act_set_file_size`), auch ein MD5-Fehler beim Hochladen (422)
-  heißt so; dabei öffnet AmigaDOS einen Dialog. Gilt auch für `OWNCLOUD:`.
+- **Sicherung unter `T:` kann unvollständig sein.** Reicht der Platz dort
+  nicht, bleibt von einer nicht hochgeladenen Datei nur ein Teil, ohne Hinweis
+  (`save_unsaved()` in `worker.c` prüft `Write()` nicht). Gilt auch für
+  `OWNCLOUD:`.
 
 ### AmiOwnCloud
 

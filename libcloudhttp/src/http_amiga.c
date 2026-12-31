@@ -328,6 +328,9 @@ void http_set_timeout(int secs)
     g_timeout = secs > 0 ? secs : AC_HTTP_DEFAULT_TIMEOUT;
 }
 
+/* See http.h. */
+int http_out_of_memory = 0;
+
 #define IO_DONE     1
 #define IO_TIMEOUT  0
 #define IO_ABORT   -1   /* Ctrl-C or the progress hook said stop */
@@ -737,7 +740,7 @@ static int reserve(ReadCtx *c, size_t need)
         /* Doubling may overshoot what's left; try the exact size. */
         ncap = need;
         nb = realloc(c->buf, ncap);
-        if (!nb) { HERR("amicloudcore: out of memory\n"); return 0; }
+        if (!nb) { HERR("amicloudcore: out of memory\n"); http_out_of_memory = 1; return 0; }
     }
     c->buf = nb;
     c->cap = ncap;
@@ -1245,6 +1248,7 @@ static HttpResponse *do_request(const char *method, const char *url,
     int   resumes;
 
     HLOG("http: %s %s\n", method, url);
+    http_out_of_memory = 0;
 
     if (!parse_url(url, host, sizeof(host), &port, path, sizeof(path))) {
         HERR("amicloudcore: invalid URL: %s\n", url);
@@ -1323,6 +1327,7 @@ static HttpResponse *do_request(const char *method, const char *url,
                 char *nb = realloc(body, (size_t)(body_len + n + 1));
                 if (!nb) {
                     HERR("amicloudcore: out of memory\n");
+                    http_out_of_memory = 1;
                     free(c.buf);
                     resp->status_code = 0;
                     break;
@@ -1340,7 +1345,7 @@ static HttpResponse *do_request(const char *method, const char *url,
         if (r == IO_ABORT) { resp->aborted = 1; resp->status_code = 0; break; }
 
         if (can_resume && resp->status_code >= 200 && resp->status_code < 300
-            && got > 0 && resumes < MAX_RESUMES) {
+            && got > 0 && resumes < MAX_RESUMES && !http_out_of_memory) {
             HERR("amicloudcore: connection to %s lost (%s) after %ld bytes -- resuming\n",
                  host, io_text(r), delivered);
             continue;

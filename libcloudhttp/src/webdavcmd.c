@@ -441,6 +441,7 @@ int webdavcmd_get_buf(const AcConfig *cfg, const char *remote_path, char **out, 
         char *buf;
 #ifdef PLATFORM_AMIGA
         buf = (char *)AllocVec((ULONG)(len > 0 ? len : 1), MEMF_PUBLIC);
+        if (!buf) http_out_of_memory = 1;
 #else
         buf = (char *)malloc((size_t)(len > 0 ? len : 1));
 #endif
@@ -497,6 +498,7 @@ int webdavcmd_get_range(const AcConfig *cfg, const char *remote_path, long offse
     if (n < 0) n = 0;
 #ifdef PLATFORM_AMIGA
     buf = (char *)AllocVec((ULONG)(n > 0 ? n : 1), MEMF_PUBLIC);
+    if (!buf) http_out_of_memory = 1;
 #else
     buf = (char *)malloc((size_t)(n > 0 ? n : 1));
 #endif
