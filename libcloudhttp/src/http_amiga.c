@@ -338,6 +338,8 @@ void http_set_timeout(int secs)
 
 /* See http.h. */
 int http_out_of_memory = 0;
+int (*http_step_hook)(int step) = NULL;   /* see http.h */
+static int g_step = HTTP_STEP_DNS;
 int http_clock_wrong   = 0;
 
 /* A certificate that failed on the clock fails again until the clock is
@@ -525,20 +527,33 @@ ULONG http_clock_window(const char *title, int net_ok)
 #define IO_EOF     -2   /* peer closed the connection */
 #define IO_ERROR   -3   /* reset, TLS error, out of memory, disk full */
 
+/* A new step begins; 0 = the user has cancelled. */
+static int step_begin(int step)
+{
+    g_step = step;
+    return http_step_hook ? http_step_hook(step) : 1;
+}
+
+/* With a step hook the wait is cut into slices of this length. */
+#define STEP_SLICES_PER_SEC 5
+
 /* Waits until sock is readable (for_write 0) or writable (1). Returns
  * IO_DONE, IO_TIMEOUT or IO_ABORT. */
 static int wait_sock(AC_SOCKET sock, int for_write, int secs)
 {
     fd_set fds;
     struct timeval tv;
-    ULONG sigs = SIGBREAKF_CTRL_C;
+    ULONG sigs;
     int sel;
+    long slices = http_step_hook ? (long)secs * STEP_SLICES_PER_SEC : 1;
 
+again:
     if (ui_break_pending()) return IO_ABORT;
+    sigs = SIGBREAKF_CTRL_C;
     FD_ZERO(&fds);
     FD_SET(sock, &fds);
-    tv.tv_secs  = secs;
-    tv.tv_micro = 0;
+    tv.tv_secs  = http_step_hook ? 0 : secs;
+    tv.tv_micro = http_step_hook ? 1000000L / STEP_SLICES_PER_SEC : 0;
     /* (void*) cast: Roadshow-struct timeval vs exec/types.h — gleiche Binaerlayout auf 68k */
     sel = WaitSelect(sock + 1, for_write ? NULL : &fds, for_write ? &fds : NULL,
                      NULL, (void *)&tv, &sigs);
@@ -547,6 +562,13 @@ static int wait_sock(AC_SOCKET sock, int for_write, int secs)
         HLOG("io: break signal\n");
         ui_break_set(); /* latched, see above */
         return IO_ABORT;
+    }
+    if (sel == 0 && http_step_hook) {
+        if (!http_step_hook(g_step)) {
+            HLOG("io: cancelled by step hook\n");
+            return IO_ABORT;
+        }
+        if (--slices > 0) goto again;
     }
     return IO_TIMEOUT;
 }
@@ -650,12 +672,14 @@ static SSL *tls_connect(const char *host, int port, int verify,
         return NULL;
     }
     HLOG("tls: resolving '%s'...\n", host);
+    if (!step_begin(HTTP_STEP_DNS)) { *io_out = IO_ABORT; return NULL; }
     if (!resolve_host(host, &addr)) {
         HERR("amicloudcore: cannot resolve '%s'\n", host);
         return NULL;
     }
     HLOG("tls: resolved OK\n");
     addr.sin_port = htons((unsigned short)port);
+    if (!step_begin(HTTP_STEP_CONNECT)) { *io_out = IO_ABORT; return NULL; }
 
     sock = socket(AF_INET, SOCK_STREAM, 0);
     if (sock == INVALID_SOCKET) {
@@ -695,6 +719,11 @@ static SSL *tls_connect(const char *host, int port, int verify,
             return NULL;
         }
         HLOG("tls: connect OK\n");
+    }
+    if (!step_begin(HTTP_STEP_TLS)) {
+        CloseSocket(sock);
+        *io_out = IO_ABORT;
+        return NULL;
     }
 
     ssl = SSL_new(g_ssl_ctx);
@@ -1117,6 +1146,7 @@ static int ssl_read_response(ReadCtx *c, int *reusable_out)
             char clbuf[32], tebuf[64], connbuf[32], kabuf[64];
             const char *t;
             c->header_len = (size_t)(body_start - c->buf);
+            g_step = HTTP_STEP_RECV;
             c->status = parse_status(c->buf);
             extract_header(c->buf, c->header_len, "Content-Length:", clbuf, sizeof(clbuf));
             c->total_body = clbuf[0] ? atol(clbuf) : -1;
@@ -1313,6 +1343,10 @@ static int exchange(const char *method, const char *host, int port, const char *
             return IO_ERROR;
         }
 
+        if (!step_begin(HTTP_STEP_SEND)) {
+            tls_close(ssl, sock);
+            return IO_ABORT;
+        }
         HLOG("http: sending %d header bytes\n", req_len);
         r = ssl_write_all(ssl, sock, req_head, req_len);
 
@@ -1370,6 +1404,9 @@ static int exchange(const char *method, const char *host, int port, const char *
 
         c->ssl  = ssl;
         c->sock = sock;
+        /* The request is out: a "no" here is taken up by the first wait,
+         * which asks the hook again. */
+        step_begin(HTTP_STEP_WAIT);
         r = ssl_read_response(c, &reusable);
 
         if (c->header_len == 0) {

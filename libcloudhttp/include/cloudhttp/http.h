@@ -64,6 +64,17 @@ int http_clock_requester(const char *title);
 ULONG http_clock_window(const char *title, int net_ok);
 void  http_clock_window_handle(void);
 void  http_clock_window_close(void);
+
+/* For GUI programs: what the current request is doing. The hook is called
+ * when a step begins and then about five times a second for as long as the
+ * network lets the program wait, so it can show the step, keep its windows
+ * alive and offer a cancel button. Returning 0 cancels the request like
+ * Ctrl-C does (HttpResponse.aborted). The DNS lookup and the CPU time of
+ * the TLS handshake cannot be interrupted, only the waiting in between.
+ * NULL (the default, drives and shell commands) = no calls at all. */
+enum { HTTP_STEP_DNS, HTTP_STEP_CONNECT, HTTP_STEP_TLS, HTTP_STEP_SEND,
+       HTTP_STEP_WAIT, HTTP_STEP_RECV };
+extern int (*http_step_hook)(int step);
 #endif
 
 /*
