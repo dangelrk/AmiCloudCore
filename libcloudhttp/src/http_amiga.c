@@ -77,6 +77,11 @@
 #include "ui_hooks.h"
 #include "authguard.h"
 #include "cloudtime.h"
+#include "version.h"
+#include <intuition/intuition.h>
+#include <proto/intuition.h>
+#include <libraries/locale.h>
+#include <proto/locale.h>
 
 /* ------------------------------------------------------------------ */
 /* Library bases (opened in http_init)                                 */
@@ -333,6 +338,186 @@ void http_set_timeout(int secs)
 
 /* See http.h. */
 int http_out_of_memory = 0;
+int http_clock_wrong   = 0;
+
+/* A certificate that failed on the clock fails again until the clock is
+ * set, and every attempt costs a 68k several seconds: a drive opened from
+ * Workbench asks a dozen times. So for CLOCK_HOLDOFF seconds the host is
+ * refused at once; setting the clock makes it jump out of that window and
+ * the next request goes through. */
+#define CLOCK_HOLDOFF 60
+static char g_clock_host[256] = "";
+static long g_clock_time      = 0;
+static int  g_clock_expired   = 0;
+
+static int clock_held(const char *host)
+{
+    long now = (long)time(NULL);
+    if (!g_clock_host[0] || strcmp(g_clock_host, host) != 0) return 0;
+    if (now >= g_clock_time && now - g_clock_time < CLOCK_HOLDOFF) return 1;
+    g_clock_host[0] = '\0';
+    return 0;
+}
+
+/* The clock shows a year before this program was built. AC_DATE ends in
+ * the year in both of its forms (version.h). */
+static int clock_before_build(void)
+{
+    static const char built[] = AC_DATE;
+    struct DateStamp ds;
+    int y, m, d;
+
+    DateStamp(&ds);
+    ac_civil_from_days((long)ds.ds_Days + AC_AMIGA_EPOCH_SHIFT_DAYS, &y, &m, &d);
+    return y < atoi(built + sizeof(built) - 5);
+}
+
+static void clock_report(const char *host)
+{
+    char now[24];
+    ac_format_system_clock(now, (int)sizeof(now));
+    http_clock_wrong = 1;
+    HERR("amicloudcore: the Amiga's clock is wrong (%s)? The certificate of %s is %s. "
+         "Please set date and time.\n", now, host,
+         g_clock_expired ? "expired" : "not yet valid");
+}
+
+static int system_is_german(void)
+{
+    struct Library *LocaleBase = OpenLibrary("locale.library", 38);
+    struct Locale *loc;
+    int german = 0;
+
+    if (!LocaleBase) return 0;
+    loc = OpenLocale(NULL);
+    if (loc) {
+        german = loc->loc_PrefLanguages[0]
+              && strncmp((const char *)loc->loc_PrefLanguages[0], "deutsch", 7) == 0;
+        CloseLocale(loc);
+    }
+    CloseLibrary(LocaleBase);
+    return german;
+}
+
+void http_clock_text(char *buf, int bufsize)
+{
+    char now[24];
+    ac_format_system_clock(now, (int)sizeof(now));
+    if (system_is_german())
+        snprintf(buf, (size_t)bufsize,
+                 "Keine sichere Verbindung zum Server:\n"
+                 "Die Uhr des Amiga geht wohl falsch.\n\n"
+                 "Sie steht auf %s Uhr.\n\n"
+                 "Damit gilt das Zertifikat des Servers als\n"
+                 "%s. Bitte Datum und Uhrzeit\n"
+                 "stellen und es noch einmal versuchen.\n\n"
+                 "Ist die Uhr nach jedem Einschalten falsch,\n"
+                 "ist die Batterie der Uhr leer.",
+                 now, g_clock_expired ? "abgelaufen" : "noch nicht g\xfcltig");
+    else
+        snprintf(buf, (size_t)bufsize,
+                 "No secure connection to the server:\n"
+                 "the Amiga's clock seems to be wrong.\n\n"
+                 "It shows %s.\n\n"
+                 "This makes the server's certificate count\n"
+                 "as %s. Please set date and time\n"
+                 "and try again.\n\n"
+                 "If the clock is wrong after every power-on,\n"
+                 "its battery is empty.",
+                 now, g_clock_expired ? "expired" : "not yet valid");
+}
+
+static char g_clock_text[480];
+
+static void clock_easy(struct EasyStruct *es, const char *title)
+{
+    http_clock_text(g_clock_text, (int)sizeof(g_clock_text));
+    es->es_StructSize   = sizeof(*es);
+    es->es_Flags        = 0;
+    es->es_Title        = (UBYTE *)title;
+    es->es_TextFormat   = (UBYTE *)"%s";
+    es->es_GadgetFormat = (UBYTE *)"OK";
+}
+
+int http_clock_requester(const char *title)
+{
+    static long last = 0;      /* closed, or suppressed, at this time */
+    struct IntuitionBase *IntuitionBase;
+    struct EasyStruct es;
+    ULONG args[1];
+    long now = (long)time(NULL);
+
+    if (!http_clock_wrong) return 0;
+    http_clock_wrong = 0;
+    if (last && now >= last && now - last < 5) { last = now; return 0; }
+    IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 37);
+    if (!IntuitionBase) return 0;
+    clock_easy(&es, title);
+    args[0] = (ULONG)g_clock_text;
+    EasyRequestArgs(NULL, &es, NULL, args);
+    CloseLibrary((struct Library *)IntuitionBase);
+    last = (long)time(NULL);
+    return 1;
+}
+
+/* Not named IntuitionBase: this file is also linked into programs with
+ * an IntuitionBase of their own. */
+static struct IntuitionBase *g_clock_ibase = NULL;
+static struct Window        *g_clock_win   = NULL;
+static long                  g_clock_shut  = 0;   /* closed by the user */
+
+void http_clock_window_close(void)
+{
+    struct IntuitionBase *IntuitionBase = g_clock_ibase;
+    if (g_clock_win) FreeSysRequest(g_clock_win);
+    g_clock_win = NULL;
+    if (IntuitionBase) CloseLibrary((struct Library *)IntuitionBase);
+    g_clock_ibase = NULL;
+}
+
+void http_clock_window_handle(void)
+{
+    struct IntuitionBase *IntuitionBase = g_clock_ibase;
+    if (!g_clock_win) return;
+    if (SysReqHandler(g_clock_win, NULL, FALSE) == -2) return; /* still open */
+    http_clock_window_close();
+    g_clock_shut = (long)time(NULL);
+}
+
+ULONG http_clock_window(const char *title, int net_ok)
+{
+    long now = (long)time(NULL);
+
+    if (net_ok) {
+        g_clock_shut = 0;
+        http_clock_window_close();
+    } else if (http_clock_wrong && !g_clock_win
+               && !(g_clock_shut && now >= g_clock_shut && now - g_clock_shut < 30)) {
+        struct IntuitionBase *IntuitionBase;
+        struct EasyStruct es;
+        ULONG args[1];
+
+        g_clock_ibase = IntuitionBase =
+            (struct IntuitionBase *)OpenLibrary("intuition.library", 37);
+        if (IntuitionBase) {
+            clock_easy(&es, title);
+            args[0] = (ULONG)g_clock_text;
+            {
+                /* the worker has switched requesters off for DOS; this one
+                 * is wanted */
+                struct Process *self = (struct Process *)FindTask(NULL);
+                APTR old = self->pr_WindowPtr;
+                self->pr_WindowPtr = NULL;
+                g_clock_win = BuildEasyRequestArgs(NULL, &es, 0, args);
+                self->pr_WindowPtr = old;
+            }
+            HLOG("clock: window %p\n", (void *)g_clock_win);
+            if ((ULONG)g_clock_win <= 1) g_clock_win = NULL; /* no window possible */
+            if (!g_clock_win) http_clock_window_close();
+        }
+    }
+    return g_clock_win ? 1UL << g_clock_win->UserPort->mp_SigBit : 0;
+}
 
 #define IO_DONE     1
 #define IO_TIMEOUT  0
@@ -460,6 +645,10 @@ static SSL *tls_connect(const char *host, int port, int verify,
     int       r;
 
     *io_out = IO_ERROR;
+    if (verify && clock_held(host)) {
+        clock_report(host);
+        return NULL;
+    }
     HLOG("tls: resolving '%s'...\n", host);
     if (!resolve_host(host, &addr)) {
         HERR("amicloudcore: cannot resolve '%s'\n", host);
@@ -535,16 +724,16 @@ static SSL *tls_connect(const char *host, int port, int verify,
             else if (r != IO_ABORT) {
                 long vr = verify ? SSL_get_verify_result(ssl) : X509_V_OK;
                 if (vr == X509_V_ERR_CERT_NOT_YET_VALID ||
-                    vr == X509_V_ERR_CERT_HAS_EXPIRED) {
+                    vr == X509_V_ERR_CERT_HAS_EXPIRED ||
+                    (verify && clock_before_build())) {
                     /* Almost always the Amiga's clock, not the server: a
                      * flat RTC battery boots it into some year long past,
                      * and every certificate is then "not yet valid". */
-                    char now[24];
-                    ac_format_system_clock(now, (int)sizeof(now));
-                    HERR("amicloudcore: TLS: certificate of %s %s - Amiga clock is %s, "
-                         "please check date/time\n", host,
-                         vr == X509_V_ERR_CERT_NOT_YET_VALID ? "not yet valid" : "expired",
-                         now);
+                    strncpy(g_clock_host, host, sizeof(g_clock_host) - 1);
+                    g_clock_host[sizeof(g_clock_host) - 1] = '\0';
+                    g_clock_time    = (long)time(NULL);
+                    g_clock_expired = vr == X509_V_ERR_CERT_HAS_EXPIRED;
+                    clock_report(host);
                 } else if (vr != X509_V_OK) {
                     HERR("amicloudcore: TLS: certificate of %s rejected (%s)\n",
                          host, X509_verify_cert_error_string(vr));
@@ -1252,6 +1441,7 @@ static HttpResponse *do_request(const char *method, const char *url,
 
     HLOG("http: %s %s\n", method, url);
     http_out_of_memory = 0;
+    http_clock_wrong   = 0;
 
     if (!parse_url(url, host, sizeof(host), &port, path, sizeof(path))) {
         HERR("amicloudcore: invalid URL: %s\n", url);

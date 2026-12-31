@@ -35,6 +35,35 @@ typedef struct {
  * back as status 0 or 200 and would pass for a network or server error.
  * Every request resets it. */
 extern int http_out_of_memory;
+
+/* 1 if the last request failed on the server's certificate because of the
+ * Amiga's clock: not valid yet or expired, or the TLS handshake failed
+ * while the clock shows a year before this program was built. The usual
+ * cause is an empty RTC battery. Every request resets it. */
+extern int http_clock_wrong;
+
+/* The explanation for the user, with the clock's current reading, in the
+ * system's language (German or English, local codeset, '\n' between the
+ * lines). For a requester's body text. */
+void http_clock_text(char *buf, int bufsize);
+
+/* For GUI programs: shows http_clock_text() in a requester and waits for
+ * it, if http_clock_wrong is set. Resets the flag, so one failed action
+ * brings up one requester however many error messages it causes.
+ * title = program name. Returns 1 if it was shown, 0 if not: no clock
+ * problem, or the same one again right after it was closed (a copy of a
+ * hundred files must not bring up a hundred requesters). */
+int http_clock_requester(const char *title);
+
+/* The same for a drive's worker, which must keep serving requests while
+ * the window is open. Call http_clock_window() after every request: it
+ * opens the window if http_clock_wrong is set, closes it again once
+ * net_ok says a request got an answer, and returns the signals to wait for
+ * (0 = no window). When one of them arrives, call
+ * http_clock_window_handle(). http_clock_window_close() before exiting. */
+ULONG http_clock_window(const char *title, int net_ok);
+void  http_clock_window_handle(void);
+void  http_clock_window_close(void);
 #endif
 
 /*
