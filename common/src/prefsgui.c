@@ -9,6 +9,8 @@
 #include <exec/types.h>
 #include <intuition/intuition.h>
 #include <intuition/screens.h>
+#include <intuition/sghooks.h>
+#include <utility/hooks.h>
 #include <libraries/gadtools.h>
 #include <graphics/text.h>
 #include <utility/tagitem.h>
@@ -124,6 +126,57 @@ struct Gadget *prefsgui_field_string(PrefsLayout *lay, const char *label, UWORD 
     return gad;
 }
 
+/* Edit hook of the password field: the gadget only ever holds asterisks,
+ * the text itself is in the PrefsSecret (h_Data). Intuition has already
+ * applied the key to WorkBuffer; compared with the length before, that
+ * says what to do to the secret, then WorkBuffer gets its asterisks back.
+ * A change that cannot be mapped is refused (SGA_USE cleared), so secret
+ * and gadget never drift apart -- undo (right Amiga + Q) is one of those.
+ * Runs on input.device's task: no DOS, no waiting. */
+static __saveds ULONG secret_edit_func(__reg("a0") struct Hook *hook,
+                                       __reg("a2") struct SGWork *sgw,
+                                       __reg("a1") ULONG *msg)
+{
+    PrefsSecret *sec = (PrefsSecret *)hook->h_Data;
+
+    if (*msg == SGH_CLICK) return 1;   /* cursor only, Intuition did it */
+    if (*msg != SGH_KEY) return 0;
+    if (!(sgw->Actions & SGA_USE)) return 1;
+    if (!prefs_secret_edit(sec, (char *)sgw->WorkBuffer, sgw->BufferPos,
+                           sgw->EditOp == EO_REPLACECHAR, sgw->EditOp == EO_RESET)) {
+        sgw->Actions &= ~SGA_USE;
+        sgw->Actions |= SGA_BEEP;
+    }
+    return 1;
+}
+
+struct Gadget *prefsgui_field_password(PrefsLayout *lay, const char *label, UWORD id,
+                                       const char *initial, size_t maxlen, PrefsSecret *sec)
+{
+    static char stars[PREFS_SECRET_MAX];
+    struct NewGadget ng;
+    struct Gadget *gad;
+
+    if (maxlen > PREFS_SECRET_MAX - 1) maxlen = PREFS_SECRET_MAX - 1;
+    prefs_secret_init(sec, initial, maxlen);
+    memset(stars, '*', (size_t)sec->len);
+    stars[sec->len] = '\0';
+    memset(&sec->hook, 0, sizeof(sec->hook));
+    sec->hook.h_Entry = (APTR)secret_edit_func;
+    sec->hook.h_Data  = (APTR)sec;
+
+    init_ng(&ng, lay, label, id, lay->field_w);
+    gad = CreateGadget(STRING_KIND, lay->context, &ng,
+                       GTST_String,   (ULONG)stars,
+                       GTST_MaxChars, (ULONG)maxlen,
+                       GTST_EditHook, (ULONG)&sec->hook,
+                       TAG_DONE);
+    if (!gad) return NULL;
+    lay->context = gad;
+    lay->y += lay->row_h + lay->gap;
+    return gad;
+}
+
 struct Gadget *prefsgui_field_integer(PrefsLayout *lay, const char *label, UWORD id,
                                       long initial)
 {
@@ -222,6 +275,12 @@ void prefsgui_get_string(struct Gadget *g, char *out, size_t outsz)
 {
     const char *buf = ((struct StringInfo *)g->SpecialInfo)->Buffer;
     strncpy(out, buf ? buf : "", outsz - 1);
+    out[outsz - 1] = '\0';
+}
+
+void prefsgui_get_password(const PrefsSecret *sec, char *out, size_t outsz)
+{
+    strncpy(out, sec->text, outsz - 1);
     out[outsz - 1] = '\0';
 }
 

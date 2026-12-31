@@ -21,6 +21,9 @@ Projekts dagegen laufen lassen.
 3. TESTBEFEHL laeuft per sh im Projektverzeichnis mit AC_SERVER, AC_USER,
    AC_PASS und PKG (ausgepacktes Paket).
 
+SERVERTEST_FILES=DATEI: Ausgabe von "git ls-files -z server" statt des
+Aufrufs (make server-test-ssh: auf dem Rechner dort liegt kein Repo).
+
 Braucht: php mit pdo_mysql, MariaDB (mariadb-install-db, mariadbd, mariadb)."""
 import os
 import re
@@ -86,8 +89,13 @@ def check_content(archive, top):
                 errors.append("UPDATE.md: @VERSION@ nicht ersetzt")
             if os.path.basename(migs[-1]) not in upd:
                 errors.append(f"UPDATE.md nennt die neueste Migration {os.path.basename(migs[-1])} nicht")
-    repo = subprocess.run(["git", "ls-files", "-z", "server"], capture_output=True,
-                          check=True).stdout.decode().split("\0")
+    listing = os.environ.get("SERVERTEST_FILES")
+    if listing:
+        with open(listing, "rb") as f:
+            repo = f.read().decode().split("\0")
+    else:
+        repo = subprocess.run(["git", "ls-files", "-z", "server"], capture_output=True,
+                              check=True).stdout.decode().split("\0")
     want = {f"{top}/{f}" for f in repo if f and os.path.basename(f) != "config.php"}
     have = {n for n in names if n.startswith(f"{top}/server/")}
     have = {n for n in have if not any(m.name == n and m.isdir() for m in members)}

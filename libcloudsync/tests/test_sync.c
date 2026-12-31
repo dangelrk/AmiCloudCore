@@ -54,8 +54,10 @@ static int g_verbose;
         __FILE__, __LINE__, #a, _a, #b, _b); } } while (0)
 #define SKIP(why) do { printf("    (uebersprungen: %s)\n", why); g_skipped = 1; return; } while (0)
 
+static char g_last_error[512];   /* last UI_ERROR message */
 static void quiet_notify(int level, const char *msg)
 {
+    if (level == UI_ERROR) snprintf(g_last_error, sizeof(g_last_error), "%s", msg);
     if (g_verbose) printf("      [%d] %s\n", level, msg);
 }
 static int quiet_progress(long d, long t, const char *n) { (void)d; (void)t; (void)n; return 1; }
@@ -1517,6 +1519,60 @@ static void t_remote_root_gone(void)
     env_free(&e);
 }
 
+/* first sync into a folder whose parents do not exist either */
+static void t_remote_root_nested(void)
+{
+    static const FakeKind kinds[2] = { FAKE_AMICLOUD, FAKE_WEBDAV };
+    int k;
+    for (k = 0; k < 2; k++) {
+        Env e; env_init(&e, kinds[k]);
+        e.remote = "/Amiga/Sicherung/heute";
+        lw(&e, "a.txt", "alpha", T0);
+        run(&e);
+        CHECK(!e.s.aborted);
+        CHECK_EQ(e.s.uploaded, 1);
+        CHECK(fake_has(&e.f, "/Amiga/Sicherung/heute/a.txt", "alpha"));
+        /* an existing parent needs no extra requests */
+        fake_reset_calls(&e.f);
+        run_root(&e, "/Amiga/Sicherung/morgen", 0);
+        CHECK_EQ(e.f.calls[FOP_MKDIR], 1);
+        env_free(&e);
+    }
+}
+
+/* the message tells a missing folder from an unreadable one */
+static void t_remote_root_message(void)
+{
+    Env e; env_init(&e, FAKE_WEBDAV);
+    e.remote = "/x/y";
+    lw(&e, "a.txt", "alpha", T0);
+    fake_fail(&e.f, FOP_MKDIR, "/x");            /* may not be created */
+    run(&e);
+    CHECK(e.s.aborted);
+    CHECK(strstr(g_last_error, "laesst sich nicht anlegen") != NULL);
+    fake_fail(&e.f, FOP_MKDIR, NULL);
+    run(&e);
+    CHECK(!e.s.aborted);
+    fake_remove(&e.f, "/x/y");
+    run(&e);
+    CHECK(e.s.aborted);
+    CHECK(strstr(g_last_error, "/x/y gibt es auf dem Server nicht mehr") != NULL);
+    CHECK(lhas(&e, "a.txt", "alpha"));
+    CHECK(fake_find(&e.f, "/x/y") == NULL);
+    fake_fail(&e.f, FOP_LIST, "/");              /* no connection: one more request only */
+    fake_reset_calls(&e.f);
+    run(&e);
+    CHECK(e.s.aborted);
+    CHECK(strstr(g_last_error, "nicht lesbar") != NULL);
+    CHECK_EQ(e.f.calls[FOP_LIST], 2);
+    fake_fail(&e.f, FOP_LIST, NULL);
+    fake_mkdir(&e.f, "/x/y", T0);                /* there, but not readable */
+    fake_fail(&e.f, FOP_LIST, "/x/y");
+    run(&e);
+    CHECK(strstr(g_last_error, "nicht lesbar") != NULL);
+    env_free(&e);
+}
+
 /* a dry run of a new pair whose remote folder does not exist yet */
 static void t_dry_run_new_pair(void)
 {
@@ -2771,6 +2827,8 @@ static const Test tests[] = {
     { "S5: WebDAV-Ordner-Loeschen laesst neue Datei",   r_dav_dir_delete_takes_new_file, NULL },
     { "S3: anderer Server-Ordner loescht nichts",       r_identity_change_deletes_local, NULL },
     { "S3: fremdes Stand-Format wird verworfen",        t_foreign_format, NULL },
+    { "Erstabgleich legt auch Oberordner an",           t_remote_root_nested, NULL },
+    { "Meldung: Server-Ordner fehlt / nicht lesbar",    t_remote_root_message, NULL },
     { "S4: verschwundene Server-Wurzel bricht ab",      t_remote_root_gone, NULL },
     { "Probelauf eines neuen Paars ohne Server-Ordner", t_dry_run_new_pair, NULL },
     { "S2: Abbruch vor dem Lauf",                          r_break_ignored,                NULL },

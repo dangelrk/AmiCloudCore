@@ -168,6 +168,18 @@ Voraussetzungen sind `php` mit `pdo_mysql` und MariaDB
 (`mariadb-install-db`, `mariadbd`, `mariadb`). Mit `SERVERTEST_KEEP=1`
 bleibt das Verzeichnis nach einem Fehler zur Fehlersuche stehen.
 
+Fehlen php und MariaDB auf dem Bau-Rechner, läuft derselbe Test per ssh
+auf einem Linux-Rechner, der sie hat:
+
+```sh
+make server-test-ssh SERVER_SSH=<host>
+```
+
+Paket und Tests liegen dort in einem neuen Ordner unter `/tmp`; er bleibt
+stehen, sein Name steht am Ende der Ausgabe. Die Datenbank ist eine eigene
+Instanz, eine vorhandene Installation bleibt unberührt. Das geht nur mit
+AmiCloud: der Test von AmiVCS braucht die PC-CLI.
+
 ### AmiCloud Desktop (macOS)
 
 Nur im Projekt AmiCloud, auf einem Mac mit Qt 6 aus Homebrew:

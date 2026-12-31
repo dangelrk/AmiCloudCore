@@ -38,12 +38,14 @@ amiga:
 	    $(MAKE) -C $$l -f Makefile.amiga-cross $(if $(VC_CONFIG),TARGET=+$(VC_CONFIG)); done
 
 test:
+	$(MAKE) -C common/tests
 	$(MAKE) -C libcloudcore/tests
 	$(MAKE) -C libcloudfs/tests
 	$(MAKE) -C libcloudhttp/tests
 	$(MAKE) -C libcloudsync/tests
 
 clean:
+	-$(MAKE) -C common/tests clean
 	-$(MAKE) -C libcloudcore/tests clean
 	-$(MAKE) -C libcloudfs/tests clean
 	-$(MAKE) -C libcloudhttp/tests clean

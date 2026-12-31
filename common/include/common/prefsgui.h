@@ -23,12 +23,9 @@
  * GT_GetGadgetAttrs read-back, and the modal GADGETUP/CLOSEWINDOW wait
  * loop (modelled on run_pair_dialog()'s).
  *
- * No password masking: this codebase stores passwords in plaintext
- * config files everywhere already (AmigaOS has no keychain), and no
- * existing dialog in this repo (including run_pair_dialog) masks
- * STRING_KIND input -- adding it here would be new, uneven UX rather
- * than matching an existing convention, so plain STRING_KIND is used
- * for password fields too, same as everything else.
+ * Passwords: prefsgui_field_password() shows asterisks only. The config
+ * file itself still holds the password in plain text (AmigaOS has no
+ * keychain) -- the mask is against people looking at the screen.
  */
 
 #include <exec/types.h>
@@ -38,6 +35,8 @@
 #include <graphics/text.h>
 
 #include <stddef.h>
+
+#include "prefssecret.h"
 
 /* ------------------------------------------------------------------ */
 /* PubScreen / VisualInfo -- call prefsgui_screen_open() once at         */
@@ -87,6 +86,11 @@ void prefsgui_layout_init(PrefsLayout *lay, struct Gadget *glist_context,
  * prefsgui_wait_action()'s return value. */
 struct Gadget *prefsgui_field_string  (PrefsLayout *lay, const char *label, UWORD id,
                                        const char *initial, size_t maxlen);
+/* Shows asterisks; the text is kept in *sec, which must outlive the
+ * gadget. Read it with prefsgui_get_password() -- prefsgui_get_string()
+ * would return the asterisks. */
+struct Gadget *prefsgui_field_password(PrefsLayout *lay, const char *label, UWORD id,
+                                       const char *initial, size_t maxlen, PrefsSecret *sec);
 struct Gadget *prefsgui_field_integer (PrefsLayout *lay, const char *label, UWORD id,
                                        long initial);
 struct Gadget *prefsgui_field_checkbox(PrefsLayout *lay, const char *label, UWORD id,
@@ -118,6 +122,7 @@ struct Gadget *prefsgui_status_line(PrefsLayout *lay, WORD start_x, WORD total_w
 /* ------------------------------------------------------------------ */
 
 void prefsgui_get_string  (struct Gadget *g, char *out, size_t outsz);
+void prefsgui_get_password(const PrefsSecret *sec, char *out, size_t outsz);
 long prefsgui_get_integer (struct Window *win, struct Gadget *g);
 
 /* Checkbox state is NOT read back via GT_GetGadgetAttrs -- unlike

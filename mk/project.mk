@@ -62,7 +62,7 @@ export VBCC
 AMIGA_MAKEFLAGS = $(if $(VC_CONFIG),TARGET=+$(VC_CONFIG))
 
 .PHONY: all pc qt amiga amiga-clean build-amiga-script verify-amiga-script dist-amiga \
-        release server-release server-test check-guide fsuae install clean help
+        release server-release server-test server-test-ssh check-guide fsuae install clean help
 
 all: pc
 
@@ -76,6 +76,7 @@ help:
 	@echo "                            (GitHub) und $(AMINET_DIR)/$(PROJECT).lha + .readme (Aminet)"
 	@echo "  make server-release       Server-Paket $(RELEASE_DIR)/$(PROJECT)-Server-$(VERSION).tar.gz"
 	@echo "  make server-test          Server-Paket bauen, nach INSTALL.md installieren, testen"
+	@echo "  make server-test-ssh SERVER_SSH=<host>  ... dasselbe per ssh auf einem anderen Rechner"
 	@echo "  make build-amiga-script   Build-Amiga (natives Amiga-Buildskript) neu erzeugen"
 	@echo "  make verify-amiga-script  ... und auf dem Host mit vbcc gegenpruefen"
 	@echo "  make check-guide          AmigaGuide-Handbuch(er) in docs/user/ pruefen"
@@ -192,6 +193,24 @@ server-release:
 server-test: server-release
 	@test -n "$(SERVER_TEST)" || { echo "$(PROJECT) hat keinen Server-Test (SERVER_TEST fehlt)"; exit 1; }
 	python3 core/tools/servertest.py $(RELEASE_DIR)/$(PROJECT)-Server-$(VERSION).tar.gz '$(SERVER_TEST)'
+
+# The same on another machine (Linux with php, MariaDB, python3, curl), for
+# a host without them. Package, scripts/ and the tool go into a new
+# directory under /tmp there; it stays and is named at the end. Nothing
+# installed on that machine is touched: own MariaDB on a socket, php -S on
+# 127.0.0.1. Only for a SERVER_TEST that needs nothing from bin/ (AmiCloud).
+server-test-ssh: server-release
+	@test -n "$(SERVER_SSH)" || { echo "SERVER_SSH=<host> angeben (Eintrag aus ~/.ssh/config oder benutzer@host)"; exit 1; }
+	@test -n "$(SERVER_TEST)" || { echo "$(PROJECT) hat keinen Server-Test (SERVER_TEST fehlt)"; exit 1; }
+	@mkdir -p $(BUILD_DIR)/server-test-ssh
+	@git ls-files -z server > $(BUILD_DIR)/server-test-ssh/files
+	@printf '%s\n' '$(SERVER_TEST)' > $(BUILD_DIR)/server-test-ssh/test.sh
+	COPYFILE_DISABLE=1 tar -cf - scripts core/tools/servertest.py \
+	    -C $(abspath $(BUILD_DIR))/server-test-ssh files test.sh \
+	    -C $(abspath $(RELEASE_DIR)) $(PROJECT)-Server-$(VERSION).tar.gz | \
+	ssh $(SERVER_SSH) 'd=$$(mktemp -d /tmp/srvssh-XXXXXX) && cd "$$d" && tar --no-same-owner -xf - || exit 1; \
+	    SERVERTEST_FILES="$$d/files" python3 core/tools/servertest.py $(PROJECT)-Server-$(VERSION).tar.gz "$$(cat test.sh)"; \
+	    r=$$?; echo "Ordner auf dem Rechner dort: $$d"; exit $$r'
 
 # AmigaGuide syntax/encoding check (nodes, links, Latin-1, line length),
 # and for every X_english.guide the same structure as X.guide.

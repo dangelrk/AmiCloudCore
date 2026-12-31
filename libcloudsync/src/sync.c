@@ -1762,6 +1762,60 @@ static int remote_root_exists(SyncTransport *t, const char *remote_root)
     return ok;
 }
 
+/* Creates the remote root of a first sync, with the folders above it if
+ * need be: MKCOL and the like only ever make the last one. The result is
+ * not needed -- the listing that follows tells. Returns 0 if the server
+ * does not even list "/": no use in trying (and waiting) further. */
+static int remote_mkdir_p(SyncTransport *t, const char *remote_root)
+{
+    char part[AC_MAX_PATH];
+    size_t i, len = strlen(remote_root);
+
+    if (t->mkdir_quiet(t, remote_root) == 0 || len >= sizeof(part)) return 1;
+    if (ui_break_pending() || !remote_root_exists(t, "/")) return 0;
+    for (i = 1; i < len; i++) {
+        if (remote_root[i] != '/' || remote_root[i - 1] == '/') continue;
+        if (ui_break_pending()) return 1;
+        memcpy(part, remote_root, i);
+        part[i] = '\0';
+        t->mkdir_quiet(t, part);   /* fails for one that is not ours to make: go on */
+    }
+    t->mkdir_quiet(t, remote_root);
+    return 1;
+}
+
+/* Why could the remote root not be listed? 1 = the server answers and has
+ * no such folder; 0 = anything else (no connection, login rejected ...).
+ * Goes down from the top, so a dead connection costs one request. */
+static int remote_root_missing(SyncTransport *t, const char *remote_root)
+{
+    char part[AC_MAX_PATH];
+    const char *p = remote_root;
+    size_t plen = 1;
+
+    strcpy(part, "/");
+    for (;;) {
+        SyncRemoteEntry *e = NULL;
+        int n = 0, i, found = 0;
+        size_t cl;
+
+        while (*p == '/') p++;
+        cl = strcspn(p, "/");
+        if (cl == 0) return 0;               /* all there */
+        if (ui_break_pending() || !t->list(t, part, &e, &n)) { free(e); return 0; }
+        for (i = 0; i < n && !found; i++)
+            found = strlen(e[i].name) == cl && memcmp(e[i].name, p, cl) == 0;
+        free(e);
+        if (!found) return 1;
+        if (plen > 1) part[plen++] = '/';
+        if (plen + cl >= sizeof(part)) return 0;
+        memcpy(part + plen, p, cl);
+        plen += cl;
+        part[plen] = '\0';
+        p += cl;
+    }
+}
+
 void sync_options_init(SyncOptions *o)
 {
     memset(o, 0, sizeof(*o));
@@ -1805,6 +1859,7 @@ void cloudsync_run_ex(SyncTransport *t, const char *local_root, const char *remo
     int         run_name_max = 255;
     int         selection_changed;
     int         errors_before, viruses_before;   /* before the current action */
+    int         server_answers = 1;   /* 0: creating the remote root found it dead */
     int         use_delta = 0;   /* remote index from the delta feed (phase 6) */
 
     if (!opts) { sync_options_init(&defaults); opts = &defaults; }
@@ -1887,7 +1942,7 @@ void cloudsync_run_ex(SyncTransport *t, const char *local_root, const char *remo
     }
     if (!dry_run) {
         localfs_mkdir_p(local_root);
-        if (old_st.n == 0) t->mkdir_quiet(t, remote_root);
+        if (old_st.n == 0) server_answers = remote_mkdir_p(t, remote_root);
     }
 
     /* Delta optimisation: if the server's global revision hasn't moved
@@ -1943,6 +1998,16 @@ void cloudsync_run_ex(SyncTransport *t, const char *local_root, const char *remo
     if (scan_ok)
         scan_ok = index_local_tree_sync(local_root, "", "", opts, &lidx, &old_st, &namemap,
                                         errpath, sizeof(errpath));
+    if (!scan_ok && server_answers && strcmp(errpath, remote_root) == 0 && remote_root_missing(t, remote_root)) {
+        ui_notify(UI_ERROR, old_st.n > 0
+                  ? "Abgleich abgebrochen, nichts geaendert: den Ordner %s gibt es auf dem Server nicht mehr"
+                  : "Abgleich abgebrochen, nichts geaendert: der Ordner %s fehlt auf dem Server und laesst sich nicht anlegen",
+                  remote_root);
+        ac_log_printf("sync: Server-Ordner %s fehlt -- Abbruch ohne Aenderungen\n", remote_root);
+        out->errors++;
+        out->aborted = 1;
+        goto out_free;
+    }
     if (!scan_ok) {
         ui_notify(UI_ERROR, "Abgleich abgebrochen, nichts geaendert: %s nicht lesbar",
                   errpath[0] ? errpath : "(kein Speicher)");

@@ -12,33 +12,23 @@ beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
   (Installer 43.x, älteres `Version`, `lha`) und echte Hardware sind
   ungetestet (RELEASE.md §7).
 
-### AmiCloud
-
-- **Sicherung unter `T:` kann unvollständig sein.** Reicht der Platz dort
-  nicht, bleibt von einer nicht hochgeladenen Datei nur ein Teil, ohne Hinweis
-  (`save_unsaved()` in `worker.c` prüft `Write()` nicht). Gilt auch für
-  `OWNCLOUD:`.
-
-### AmiOwnCloud
-
-- **Abgleich bricht ab, wenn der Zielordner auf dem Server fehlt.**
-  `amiowncloud-sync` meldet dann nur „nicht lesbar“, statt den Ordner
-  anzulegen oder klar zu sagen, dass es ihn nicht gibt (seit 0.1 so).
-- **AmiOwnCloudPrefs und AmiCloudPrefs zeigen das Passwort im Klartext.**
-  Das Feld sollte verdeckt sein (MUIA_String_Secret).
-
-### Release-Ablauf
-
-- **`make server-test` braucht php und MariaDB** auf dem Bau-Rechner.
-  Ausweg: `tools/servertest.py` per ssh auf dem Webserver laufen lassen
-  (Wegwerf-Ordner, eigene MariaDB-Instanz); ein make-Ziel dafür fehlt.
-
 ### AmiDevIDE
 
 - Derzeit keine offenen Punkte.
 
 ## Erledigt
 
+- **Sicherung unter `T:` bei Platzmangel** (31.12.2026, beide Laufwerke): Eine
+  nur zum Teil gesicherte Datei heißt jetzt `incomplete-<Name>`; eine ältere
+  vollständige Fassung bleibt dabei erhalten.
+- **Abgleich: Zielordner fehlt auf dem Server** (31.12.2026): Der Erstabgleich
+  legt auch die Oberordner an. Fehlt der Ordner später oder lässt er sich
+  nicht anlegen, sagt die Meldung genau das statt „nicht lesbar“.
+- **Passwort in den Prefs-Programmen verdeckt** (31.12.2026): AmiCloudPrefs,
+  AmiOwnCloudPrefs und AmiOwnCloudSyncPrefs zeigen Sternchen (GadTools mit
+  Edit-Hook, `prefssecret.h`). In der Datei steht es weiter im Klartext.
+- **Server-Test ohne php und MariaDB auf dem Bau-Rechner** (31.12.2026):
+  `make server-test-ssh SERVER_SSH=<host>`, siehe RELEASE.md.
 - **Zeitzone in AmiOwnCloud auf dem Amiga geprüft** (13.12.2026, 0.13 mit
   AmiSSL 6.2 in Amiberry): Ein zweiter Abgleich direkt nach dem ersten
   überträgt nichts mehr („2 unverändert“).
