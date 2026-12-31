@@ -14,14 +14,22 @@ beauftragt sind, stehen in der [Wunschliste](WUNSCHLISTE.md).
 
 ### AmiCloud
 
-- **`AMICLOUD:` hängt bei abgelehnten Zugangsdaten.** Lehnt der Server die
-  Anmeldung ab (401), kommt ein Zugriff auf das Laufwerk (Testskript mit
-  `Info`, `Dir`, `Type`) nicht zurück, auch nicht mit Ctrl-C. Gefunden am
-  23.12.2026 mit 0.14 in Amiberry; der Handler-Code ist seit 0.13 unverändert.
-  Mit gültigen Zugangsdaten läuft alles.
+- **Nach einem gescheiterten Hochladen zeigt `AMICLOUD:` die Datei trotzdem,
+  mit 0 Bytes**, solange der Server nicht erreichbar ist oder die Anmeldung
+  ablehnt; `Type` und `Copy` lesen sie dann ohne Fehler als leer. Die Daten
+  liegen in `T:AmiCloud-unsaved`. `do_find()` legt den Knoten an, `act_end()`
+  müsste ihn beim Fehler wieder entfernen. Gilt auch für `OWNCLOUD:`.
+- **Zu wenig Speicher meldet der Handler als „disk full“** (`actions.c`,
+  `act_write`/`act_set_file_size`), auch ein MD5-Fehler beim Hochladen (422)
+  heißt so; dabei öffnet AmigaDOS einen Dialog.
 
 ### AmiOwnCloud
 
+- **`OWNCLOUD:` wartet bei abgelehnten Zugangsdaten auf einen Systemdialog**
+  („Volume ... is not validated“), in Skripten sieht das wie ein Hänger aus.
+  Dieselbe Ursache wie bei `AMICLOUD:` (dort am 31.12.2026 behoben): 401 wird
+  in `worker.c` zu `ERROR_DISK_NOT_VALIDATED`. 429 fehlt dort ganz, und dem Worker
+  fehlt `pr_WindowPtr = -1`.
 - **Abgleich bricht ab, wenn der Zielordner auf dem Server fehlt.**
   `amiowncloud-sync` meldet dann nur „nicht lesbar“, statt den Ordner
   anzulegen oder klar zu sagen, dass es ihn nicht gibt (seit 0.1 so).

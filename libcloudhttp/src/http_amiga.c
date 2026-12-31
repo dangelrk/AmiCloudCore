@@ -1218,6 +1218,7 @@ static int exchange(const char *method, const char *host, int port, const char *
 /* Result: NULL if no response header arrived at all, otherwise an     */
 /* HttpResponse. status_code 0 means the transfer failed part-way      */
 /* (body incomplete) -- callers already treat 0 as a network error.    */
+/* 401/429 stay as they are even then.                                 */
 /* ------------------------------------------------------------------ */
 #define MAX_RESUMES 5
 
@@ -1346,7 +1347,11 @@ static HttpResponse *do_request(const char *method, const char *url,
         }
         HERR("amicloudcore: transfer from %s incomplete (%s) after %ld bytes\n",
              host, io_text(r), delivered);
-        resp->status_code = 0;
+        /* A rejected login is known from the header alone. As a "network
+         * error" it would escape authguard_note() below, and every retry
+         * would count as another failed login on the server. */
+        if (resp->status_code != 401 && resp->status_code != 429)
+            resp->status_code = 0;
         break;
     }
     free(auth_val);
